@@ -250,6 +250,7 @@ import com.android.settings.wifi.savedaccesspoints2.SavedAccessPointsWifiSetting
 import com.android.settings.wifi.tether.WifiTetherSettings;
 
 import com.android.settings.livedisplay.LiveDisplaySettings;
+import ink.kscope.settings.wifi.tether.WifiTetherClientManager;
 
 public class SettingsGateway {
 
@@ -489,6 +490,7 @@ public class SettingsGateway {
         StatusBarSettings.class.getName(),
         LiveDisplaySettings.class.getName(),
         RefreshRateSettings.class.getName(),
+        WifiTetherClientManager.class.getName(),
     };
 
     public static final String[] SETTINGS_FOR_RESTRICTED = {
