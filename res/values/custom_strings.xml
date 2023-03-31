@@ -501,4 +501,12 @@
     <string name="charging_optimization_footer_adaptive">To extend battery lifespan, Adaptive Charging holds the charge and finishes charging before your next alarm. If no alarm is set, your device charges normally.</string>
     <string name="charging_optimization_footer_limit">This helps extend battery lifespan. Charging stops at the limit while the device stays plugged in.</string>
     <string name="charging_optimization_illustration_description">Charging optimization animation</string>
+
+    <!-- Network traffic -->
+    <string name="network_traffic_title">Network traffic indicator</string>
+    <string name="network_traffic_state_summary">Show network speed in the status bar</string>
+    <string name="network_traffic_master_switch_title">Use network traffic indicator</string>
+    <string name="network_options_title">Options</string>
+    <string name="network_traffic_autohide_title">Hide when inactive</string>
+    <string name="network_traffic_autohide_summary">Hide when both upload and download speeds are below 1 KB/s</string>
 </resources>
