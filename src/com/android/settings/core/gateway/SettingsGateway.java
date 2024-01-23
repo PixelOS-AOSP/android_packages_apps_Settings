@@ -118,6 +118,7 @@ import com.android.settings.display.AutoBrightnessSettings;
 import com.android.settings.display.ColorContrastFragment;
 import com.android.settings.display.NightDisplaySettings;
 import com.android.settings.display.ScreenTimeoutSettings;
+import com.android.settings.display.RefreshRateSettings;
 import com.android.settings.display.SmartAutoRotatePreferenceFragment;
 import com.android.settings.display.darkmode.DarkModeSettingsFragment;
 import com.android.settings.dream.DreamSettings;
@@ -487,6 +488,7 @@ public class SettingsGateway {
         SecurityTimelineFragment.class.getName(),
         StatusBarSettings.class.getName(),
         LiveDisplaySettings.class.getName(),
+        RefreshRateSettings.class.getName(),
     };
 
     public static final String[] SETTINGS_FOR_RESTRICTED = {
