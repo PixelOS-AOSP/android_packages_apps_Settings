@@ -21,6 +21,7 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
+import android.content.pm.PackageManager;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.PersistableBundle;
@@ -107,6 +108,11 @@ public class TestingSettings extends SettingsPreferenceFragment {
 
     @VisibleForTesting
     protected boolean isRadioInfoVisible(Context context) {
+        final PackageManager pm = context.getPackageManager();
+        if (pm == null || !pm.hasSystemFeature(PackageManager.FEATURE_TELEPHONY)
+                || (!Utils.isMobileDataCapable(context) && !Utils.isVoiceCapable(context))) {
+            return false;
+        }
         UserManager um = context.getSystemService(UserManager.class);
         if (um != null) {
             if (!um.isAdminUser()) {

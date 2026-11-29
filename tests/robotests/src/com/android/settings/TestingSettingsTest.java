@@ -25,6 +25,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import android.content.Context;
+import android.content.pm.PackageManager;
 import android.os.PersistableBundle;
 import android.os.UserManager;
 import android.telephony.CarrierConfigManager;
@@ -59,6 +60,7 @@ public class TestingSettingsTest {
     private Context mContext;
     private TestingSettings mFragment;
 
+    @Mock private PackageManager mPackageManager;
     @Mock private UserManager mUserManager;
     @Mock private TelephonyManager mTelephonyManager;
     @Mock private CarrierConfigManager mCarrierConfigManager;
@@ -70,12 +72,39 @@ public class TestingSettingsTest {
         mContext = spy(RuntimeEnvironment.getApplication());
         mFragment = spy(new TestingSettings());
 
+        doReturn(mPackageManager).when(mContext).getPackageManager();
         doReturn(mUserManager).when(mContext).getSystemService(UserManager.class);
         doReturn(mTelephonyManager).when(mContext).getSystemService(TelephonyManager.class);
+        doReturn(mTelephonyManager).when(mContext).getSystemService(Context.TELEPHONY_SERVICE);
         doReturn(mCarrierConfigManager).when(mContext).getSystemService(CarrierConfigManager.class);
+        when(mPackageManager.hasSystemFeature(PackageManager.FEATURE_TELEPHONY)).thenReturn(true);
+        when(mTelephonyManager.isDataCapable()).thenReturn(true);
 
         doReturn(mContext).when(mFragment).getContext();
         doReturn(mPreferenceScreen).when(mFragment).getPreferenceScreen();
+    }
+
+    @Test
+    public void isRadioInfoVisible_noTelephonyFeature_shouldReturnFalse() {
+        when(mPackageManager.hasSystemFeature(PackageManager.FEATURE_TELEPHONY)).thenReturn(false);
+        when(mUserManager.isAdminUser()).thenReturn(true);
+        when(mUserManager.hasUserRestriction(UserManager.DISALLOW_CONFIG_MOBILE_NETWORKS))
+                .thenReturn(false);
+        ShadowBuild.setType("userdebug");
+
+        assertThat(mFragment.isRadioInfoVisible(mContext)).isFalse();
+    }
+
+    @Test
+    public void isRadioInfoVisible_notMobileDataAndNotVoiceCapable_shouldReturnFalse() {
+        when(mTelephonyManager.isDataCapable()).thenReturn(false);
+        when(mTelephonyManager.isDeviceVoiceCapable()).thenReturn(false);
+        when(mUserManager.isAdminUser()).thenReturn(true);
+        when(mUserManager.hasUserRestriction(UserManager.DISALLOW_CONFIG_MOBILE_NETWORKS))
+                .thenReturn(false);
+        ShadowBuild.setType("userdebug");
+
+        assertThat(mFragment.isRadioInfoVisible(mContext)).isFalse();
     }
 
     @Test
