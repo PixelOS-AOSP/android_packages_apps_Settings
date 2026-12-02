@@ -5,11 +5,8 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.provider.Settings;
 import android.util.Log;
-import android.util.TypedValue;
 import android.view.View;
-import android.view.ViewGroup;
 import android.view.ViewTreeObserver;
-import android.widget.ImageView;
 import android.widget.ScrollView;
 
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -79,24 +76,6 @@ public class SetupSystemLocalePickerActivity extends Activity {
     private void setupContent() {
         GlifRecyclerLayout layout = findViewById(R.id.setup_wizard_language_picker_layout);
         ((HeaderMixin) layout.getMixin(HeaderMixin.class)).getTextView().setVisibility(View.GONE);
-        ImageView imageView = findViewById(com.google.android.setupdesign.R.id.sud_layout_icon);
-        if (getResources().getBoolean(R.bool.config_force_showing_icon_on_locale_picker_screen)
-                && imageView != null) {
-            TypedValue typedValue = new TypedValue();
-            if (getTheme()
-                    .resolveAttribute(
-                            com.google.android.setupdesign.R.attr.sudGlifIconSize,
-                            typedValue,
-                            true)) {
-                int dimension = (int) typedValue.getDimension(getResources().getDisplayMetrics());
-                ViewGroup.LayoutParams layoutParams = imageView.getLayoutParams();
-                if (layoutParams != null) {
-                    layoutParams.width = dimension;
-                    layoutParams.height = dimension;
-                    imageView.setLayoutParams(layoutParams);
-                }
-            }
-        }
         mRecyclerView = layout.getRecyclerView();
         mAdapter = (RecyclerItemAdapter) layout.getAdapter();
         LocaleSelectedListener localeSelectedListener =
