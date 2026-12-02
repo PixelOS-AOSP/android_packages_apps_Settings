@@ -76,6 +76,7 @@ class PickupGestureApiScreen :
             key = AMBIENT_SWITCH_KEY,
             purpose = R.string.doze_gesture_ambient_title,
             type = AnyBoolean,
+            introducedVersion = API_CINNAMON_BUN,
         ) {
             sensitivityLevel(SensitivityLevel.NO_SENSITIVITY)
             get {
