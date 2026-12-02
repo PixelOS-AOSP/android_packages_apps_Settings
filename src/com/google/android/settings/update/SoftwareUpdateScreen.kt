@@ -12,7 +12,7 @@ import com.android.settingslib.metadata.PreferenceHierarchy
 import com.android.settingslib.metadata.PreferenceMetadata
 import com.android.settingslib.metadata.PreferenceSummaryProvider
 import com.android.settingslib.metadata.preferenceHierarchy
-import com.android.settingslib.metadata.preferencesapi.preconditions.PreconditionStability
+import com.android.settingslib.metadata.preferencesapi.Stability
 import com.android.settingslib.widget.SettingsThemeHelper
 import kotlinx.coroutines.CoroutineScope
 
@@ -41,7 +41,7 @@ class SoftwareUpdateScreen :
     override fun isAvailable(context: Context): Boolean =
         SettingsThemeHelper.isExpressiveTheme(context)
 
-    override fun getAvailabilityStability(): PreconditionStability = PreconditionStability.UNSTABLE
+    override fun getAvailabilityStability(): Stability = Stability.UNSTABLE
 
     override fun getSummary(context: Context): CharSequence {
         return if (SystemUpdatePreferenceController.isSystemUpdatable(context)) {
@@ -92,7 +92,7 @@ class SoftwareUpdateScreen :
 
         override fun isAvailable(context: Context): Boolean = screenMetadata.isAvailable(context)
 
-        override fun getAvailabilityStability(): PreconditionStability =
+        override fun getAvailabilityStability(): Stability =
             screenMetadata.getAvailabilityStability()
 
         override val availabilityDescription: String =
