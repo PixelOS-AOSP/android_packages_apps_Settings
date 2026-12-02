@@ -9,7 +9,7 @@ import com.android.settingslib.datastore.Permissions
 import com.android.settingslib.datastore.SettingsGlobalStore
 import com.android.settingslib.metadata.BooleanValuePreference
 import com.android.settingslib.metadata.PreferenceAvailabilityProvider
-import com.android.settingslib.metadata.preferencesapi.preconditions.PreconditionStability
+import com.android.settingslib.metadata.preferencesapi.Stability
 import com.android.settingslib.metadata.ReadWritePermit
 import com.android.settingslib.metadata.SensitivityLevel
 import com.android.settingslib.widget.MainSwitchPreferenceBinding
@@ -32,8 +32,7 @@ class AdaptiveBatteryPreference(private val dataStore: KeyValueStore) :
 
     override val availabilityDescription: String = "The device must support adaptive battery."
 
-    override fun getAvailabilityStability(): PreconditionStability =
-        PreconditionStability.STABLE_UNTIL_APK_UPDATE
+    override fun getAvailabilityStability(): Stability = Stability.STABLE_UNTIL_APK_UPDATE
 
     override fun isAvailable(context: Context): Boolean =
         AdaptiveBatteryScreen.isAdaptiveBatteryAvailable(context)
