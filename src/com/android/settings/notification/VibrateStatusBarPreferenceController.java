@@ -83,7 +83,6 @@ public class VibrateStatusBarPreferenceController extends TogglePreferenceContro
                 restrictedPref.setDisabledByAdmin(admin);
             } else {
                 restrictedPref.setDisabledByAdmin((EnforcingAdmin) null);
-                restrictedPref.setSummary(R.string.vibrate_icon_summary_status_bar);
             }
         }
     }
