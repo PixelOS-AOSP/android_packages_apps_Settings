@@ -73,7 +73,6 @@ public class MuteIconPreferenceController extends TogglePreferenceController {
                 restrictedPref.setDisabledByAdmin(admin);
             } else {
                 restrictedPref.setDisabledByAdmin((EnforcingAdmin) null);
-                restrictedPref.setSummary(R.string.mute_icon_summary_status_bar);
             }
         }
     }

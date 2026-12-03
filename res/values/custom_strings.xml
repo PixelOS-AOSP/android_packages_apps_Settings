@@ -344,6 +344,21 @@
     <string name="wifi_hotspot_unblock_client_dialog_text">The device \"<xliff:g id="device_name">%1$s</xliff:g>\" will be able to connect to this hotspot</string>
     <string name="wifi_hotspot_client_manager_footer_text">No clients are currently available. Connected and blocked devices will be listed here when available.</string>
 
+    <!-- Status bar icons -->
+    <string name="status_bar_icon_rotate_title">Auto-rotate screen</string>
+    <string name="status_bar_icon_headset_title">Headset</string>
+    <string name="status_bar_icon_managed_profile_title">Work profile</string>
+    <string name="status_bar_icon_cast_title">Cast</string>
+    <string name="status_bar_icon_hotspot_title">Hotspot</string>
+    <string name="status_bar_icon_bluetooth_title">Bluetooth</string>
+    <string name="status_bar_icon_zen_title">Do Not Disturb</string>
+    <string name="status_bar_icon_wifi_title">Wi-Fi</string>
+    <string name="status_bar_icon_ethernet_title">Ethernet</string>
+    <string name="status_bar_icon_mobile_title">Mobile data</string>
+    <string name="status_bar_icon_airplane_title">Airplane mode</string>
+    <string name="status_bar_icon_vpn_title">VPN</string>
+    <string name="status_bar_icon_alarm_clock_title">Alarm</string>
+
     <!-- Notch: Full screen apps -->
     <string name="display_cutout_force_fullscreen_title">Full screen apps</string>
     <string name="display_cutout_force_fullscreen_summary">Force apps to ignore notch space</string>

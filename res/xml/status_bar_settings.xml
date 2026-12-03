@@ -47,23 +47,102 @@
         android:featureFlag="android.app.status_bar_settings"
         >
 
+        <SwitchPreferenceCompat
+            android:key="status_bar_icon_rotate"
+            android:icon="@drawable/ic_statusbar_auto_rotate"
+            android:title="@string/status_bar_icon_rotate_title"
+            settings:controller="com.android.settings.notification.StatusBarIconPreferenceController" />
+
+        <SwitchPreferenceCompat
+            android:key="status_bar_icon_headset"
+            android:icon="@drawable/ic_statusbar_headset"
+            android:title="@string/status_bar_icon_headset_title"
+            settings:controller="com.android.settings.notification.StatusBarIconPreferenceController" />
+
+        <SwitchPreferenceCompat
+            android:key="status_bar_icon_managed_profile"
+            android:icon="@drawable/ic_statusbar_work"
+            android:title="@string/status_bar_icon_managed_profile_title"
+            settings:controller="com.android.settings.notification.StatusBarIconPreferenceController" />
+
+        <SwitchPreferenceCompat
+            android:key="status_bar_icon_cast"
+            android:icon="@drawable/ic_statusbar_cast"
+            android:title="@string/status_bar_icon_cast_title"
+            settings:controller="com.android.settings.notification.StatusBarIconPreferenceController" />
+
+        <SwitchPreferenceCompat
+            android:key="status_bar_icon_hotspot"
+            android:icon="@drawable/ic_statusbar_hotspot"
+            android:title="@string/status_bar_icon_hotspot_title"
+            settings:controller="com.android.settings.notification.StatusBarIconPreferenceController" />
+
+        <SwitchPreferenceCompat
+            android:key="status_bar_icon_bluetooth"
+            android:icon="@*android:drawable/ic_qs_bluetooth"
+            android:title="@string/status_bar_icon_bluetooth_title"
+            settings:controller="com.android.settings.notification.StatusBarIconPreferenceController" />
+
+        <SwitchPreferenceCompat
+            android:key="status_bar_icon_zen"
+            android:icon="@drawable/ic_statusbar_do_not_disturb"
+            android:title="@string/status_bar_icon_zen_title"
+            settings:controller="com.android.settings.notification.StatusBarIconPreferenceController" />
+
         <com.android.settingslib.RestrictedSwitchPreference
             android:key="mute_icon"
+            android:icon="@drawable/ic_statusbar_mute"
             android:title="@string/mute_icon_title_status_bar"
-            android:summary="@string/mute_icon_summary_status_bar"
             settings:controller="com.android.settings.notification.MuteIconPreferenceController" />
 
         <com.android.settingslib.RestrictedSwitchPreference
             android:key="vibrate_icon"
+            android:icon="@drawable/ic_statusbar_vibrate"
             android:title="@string/vibrate_icon_title_status_bar"
-            android:summary="@string/vibrate_icon_summary_status_bar"
             settings:controller="com.android.settings.notification.VibrateStatusBarPreferenceController" />
+
+        <SwitchPreferenceCompat
+            android:key="status_bar_icon_wifi"
+            android:icon="@drawable/ic_statusbar_wifi"
+            android:title="@string/status_bar_icon_wifi_title"
+            settings:controller="com.android.settings.notification.StatusBarIconPreferenceController" />
+
+        <SwitchPreferenceCompat
+            android:key="status_bar_icon_ethernet"
+            android:icon="@drawable/ic_statusbar_ethernet"
+            android:title="@string/status_bar_icon_ethernet_title"
+            settings:controller="com.android.settings.notification.StatusBarIconPreferenceController" />
+
+        <SwitchPreferenceCompat
+            android:key="status_bar_icon_mobile"
+            android:icon="@drawable/ic_statusbar_mobile_network"
+            android:title="@string/status_bar_icon_mobile_title"
+            settings:controller="com.android.settings.notification.StatusBarIconPreferenceController" />
+
+        <SwitchPreferenceCompat
+            android:key="status_bar_icon_airplane"
+            android:icon="@drawable/ic_statusbar_airplanemode"
+            android:title="@string/status_bar_icon_airplane_title"
+            settings:controller="com.android.settings.notification.StatusBarIconPreferenceController" />
+
+        <SwitchPreferenceCompat
+            android:key="status_bar_icon_vpn"
+            android:icon="@drawable/ic_statusbar_vpn"
+            android:title="@string/status_bar_icon_vpn_title"
+            settings:controller="com.android.settings.notification.StatusBarIconPreferenceController" />
 
         <com.android.settingslib.RestrictedSwitchPreference
             android:key="battery_percentage"
+            android:icon="@*android:drawable/ic_battery"
             android:title="@string/battery_percentage"
             android:summary="@string/battery_percentage_summary_status_bar"
             settings:controller="com.android.settings.display.BatteryPercentagePreferenceController" />
+
+        <SwitchPreferenceCompat
+            android:key="status_bar_icon_alarm_clock"
+            android:icon="@drawable/ic_statusbar_alarm"
+            android:title="@string/status_bar_icon_alarm_clock_title"
+            settings:controller="com.android.settings.notification.StatusBarIconPreferenceController" />
 
     </PreferenceCategory>
 
