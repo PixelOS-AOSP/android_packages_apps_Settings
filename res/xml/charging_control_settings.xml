@@ -16,33 +16,42 @@
 -->
 
 <PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:settings="http://schemas.android.com/apk/res-auto"
     android:key="charging_control"
     android:title="@string/charging_control_title">
+
+    <com.android.settingslib.widget.IllustrationPreference
+        android:key="charging_control_illustration"
+        android:selectable="false"
+        settings:searchable="false"
+        settings:dynamicColor="true"
+        settings:lottie_rawRes="@raw/charging_optimization_off" />
 
     <com.android.settingslib.widget.MainSwitchPreference
         android:key="charging_control_enabled"
         android:title="@string/charging_control_enable_title" />
 
-    <ListPreference
-        android:key="charging_control_mode"
-        android:title="@string/charging_control_mode_title"
-        android:entries="@array/charging_control_mode_entries"
-        android:entryValues="@array/charging_control_mode_values"
-        android:dependency="charging_control_enabled" />
+    <com.android.settingslib.widget.UntitledPreferenceCategory
+        android:key="charging_control_modes">
 
-    <com.android.settings.lineage.health.StartTimePreference
-        android:key="charging_control_start_time"
-        android:title="@string/charging_control_start_time_title"
-        android:dependency="charging_control_enabled" />
+        <com.android.settingslib.widget.SelectorWithWidgetPreference
+            android:key="charging_control_mode_adaptive"
+            android:title="@string/charging_optimization_mode_adaptive_title"
+            android:summary="@string/charging_optimization_mode_adaptive_summary" />
 
-    <com.android.settings.lineage.health.TargetTimePreference
-        android:key="charging_control_target_time"
-        android:title="@string/charging_control_target_time_title"
-        android:dependency="charging_control_enabled" />
+        <com.android.settingslib.widget.SelectorWithWidgetPreference
+            android:key="charging_control_mode_limit"
+            android:title="@string/charging_control_limit_title" />
 
-    <com.android.settings.lineage.health.ChargingLimitPreference
-        android:key="charging_control_charging_limit"
-        android:title="@string/charging_control_limit_title"
-        android:dependency="charging_control_enabled" />
+        <com.android.settings.lineage.health.ChargingLimitPreference
+            android:key="charging_control_charging_limit"
+            android:title="@string/charging_control_limit_title" />
+
+    </com.android.settingslib.widget.UntitledPreferenceCategory>
+
+    <com.android.settingslib.widget.FooterPreference
+        android:key="charging_control_footer"
+        android:selectable="false"
+        settings:searchable="false" />
 
 </PreferenceScreen>
