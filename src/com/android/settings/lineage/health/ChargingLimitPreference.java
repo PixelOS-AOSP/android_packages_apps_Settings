@@ -10,6 +10,8 @@ import android.util.AttributeSet;
 import android.view.View;
 import android.widget.TextView;
 
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.preference.PreferenceViewHolder;
 
 import com.android.internal.lineage.health.HealthInterface;
@@ -19,20 +21,33 @@ import com.android.settingslib.widget.SliderPreference;
 import com.google.android.material.slider.LabelFormatter;
 import com.google.android.material.slider.Slider;
 
+import java.util.function.IntConsumer;
+
 public class ChargingLimitPreference extends SliderPreference
-        implements Slider.OnSliderTouchListener {
+        implements Slider.OnSliderTouchListener, Slider.OnChangeListener {
+
     private static final String TAG = ChargingLimitPreference.class.getSimpleName();
 
     private Slider mSlider;
-
     private TextView mChargingLimitValue;
+    private boolean mTrackingTouch;
+    @Nullable
+    private IntConsumer mOnLimitChangedListener;
 
     private final HealthInterface mHealthInterface;
 
     public ChargingLimitPreference(final Context context, final AttributeSet attrs) {
         super(context, attrs);
-
         mHealthInterface = HealthInterface.getInstance(context);
+        // Registered once here. Adding listeners in onBindViewHolder() added one more on each
+        // rebind.
+        setExtraTouchListener(this);
+        setExtraChangeListener(this);
+    }
+
+    /** Called with the slider value while it moves, and with the saved value. */
+    public void setOnLimitChangedListener(@Nullable final IntConsumer listener) {
+        mOnLimitChangedListener = listener;
     }
 
     @Override
@@ -43,7 +58,6 @@ public class ChargingLimitPreference extends SliderPreference
         mChargingLimitValue.setVisibility(View.VISIBLE);
 
         mSlider = (Slider) holder.findViewById(com.android.settingslib.widget.preference.slider.R.id.slider);
-        mSlider.addOnSliderTouchListener(this);
         mSlider.setLabelBehavior(LabelFormatter.LABEL_FLOATING);
         mSlider.setStepSize(1);
         mSlider.setTickVisible(false);
@@ -56,15 +70,40 @@ public class ChargingLimitPreference extends SliderPreference
     }
 
     @Override
-    public void onStartTrackingTouch(final Slider slider) {
+    public void onStartTrackingTouch(@NonNull final Slider slider) {
+        mTrackingTouch = true;
     }
 
     @Override
-    public void onStopTrackingTouch(final Slider slider) {
-        final int newLimit = (int) slider.getValue();
+    public void onStopTrackingTouch(@NonNull final Slider slider) {
+        mTrackingTouch = false;
+        saveLimit((int) slider.getValue());
+    }
 
-        setSetting(newLimit);
-        updateValue(newLimit);
+    @Override
+    public void onValueChange(@NonNull final Slider slider, final float value,
+            final boolean fromUser) {
+        if (!fromUser) {
+            return;
+        }
+        final int limit = (int) value;
+        if (mTrackingTouch) {
+            updateValue(limit);
+            if (mOnLimitChangedListener != null) {
+                mOnLimitChangedListener.accept(limit);
+            }
+        } else {
+            // Keyboard and accessibility actions change the value without a touch.
+            saveLimit(limit);
+        }
+    }
+
+    private void saveLimit(final int limit) {
+        setSetting(limit);
+        updateValue(limit);
+        if (mOnLimitChangedListener != null) {
+            mOnLimitChangedListener.accept(limit);
+        }
     }
 
     public void setValue(final int value) {
