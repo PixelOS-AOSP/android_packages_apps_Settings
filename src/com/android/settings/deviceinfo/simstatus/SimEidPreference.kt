@@ -23,6 +23,7 @@ import android.telephony.euicc.EuiccManager
 import androidx.preference.Preference
 import com.android.settings.R
 import com.android.settings.Utils
+import com.android.settings.deviceinfo.PhoneNumberUtil
 import com.android.settingslib.datastore.KeyValueStore
 import com.android.settingslib.metadata.PersistentPreference
 import com.android.settingslib.metadata.PreferenceAvailabilityProvider
@@ -89,7 +90,7 @@ class SimEidPreference(private val context: Context) :
     override fun onCreate(context: PreferenceLifecycleContext) {
         val preference = context.requirePreference<Preference>(key)
         preference.onPreferenceClickListener = Preference.OnPreferenceClickListener {
-                preference.summary = eidMetadata?.eid
+                preference.summary = PhoneNumberUtil.expandByTts(eidMetadata?.eid)
                 SimEidDialogFragment.show(
                     context.childFragmentManager,
                     it.title.toString(),
