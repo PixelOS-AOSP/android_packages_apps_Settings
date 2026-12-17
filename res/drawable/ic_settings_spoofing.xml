@@ -1,0 +1,26 @@
+<!--
+     Copyright (C) 2026 The PixelOS Project
+
+     Licensed under the Apache License, Version 2.0 (the "License");
+     you may not use this file except in compliance with the License.
+     You may obtain a copy of the License at
+
+          http://www.apache.org/licenses/LICENSE-2.0
+
+     Unless required by applicable law or agreed to in writing, software
+     distributed under the License is distributed on an "AS IS" BASIS,
+     WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+     See the License for the specific language governing permissions and
+     limitations under the License.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+        android:width="24dp"
+        android:height="24dp"
+        android:viewportHeight="24"
+        android:viewportWidth="24"
+        android:tint="?android:attr/colorControlNormal">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="M2.5,7.2C5.1,4.9 8.7,4.2 12,5.6C15.3,4.2 18.9,4.9 21.5,7.2C21.2,12.1 18.9,16.4 15.4,17.4C13.9,17.8 12.9,16.7 12,15.7C11.1,16.7 10.1,17.8 8.6,17.4C5.1,16.4 2.8,12.1 2.5,7.2Z M5.1,9.4C6.7,8.1 8.9,8.1 10.6,9.5C9.7,11.1 8.3,11.8 7.1,11.5C6.1,11.3 5.4,10.5 5.1,9.4Z M13.4,9.5C15.1,8.1 17.3,8.1 18.9,9.4C18.6,10.5 17.9,11.3 16.9,11.5C15.7,11.8 14.3,11.1 13.4,9.5Z"/>
+</vector>

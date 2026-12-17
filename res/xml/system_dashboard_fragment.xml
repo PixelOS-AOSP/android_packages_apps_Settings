@@ -189,6 +189,13 @@
             android:key="developer_options"
             settings:controller="com.android.settings.system.DeveloperOptionsController"/>
 
+        <Preference
+            android:key="spoofing_settings"
+            android:title="@string/spoofing_title"
+            android:summary="@string/spoofing_summary"
+            android:icon="@drawable/ic_settings_spoofing"
+            android:fragment="com.android.settings.system.spoof.SpoofingSettings"/>
+
     </PreferenceCategory>
 
     <PreferenceCategory
