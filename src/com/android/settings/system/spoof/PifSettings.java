@@ -285,7 +285,7 @@ public class PifSettings extends DashboardFragment {
             String text = value == null ? "" : String.valueOf(value).trim();
             if (!text.isEmpty()) {
                 try {
-                    text = PixelDeviceRepository.normalizeCatalogRepo(text);
+                    text = PixelDeviceRepository.normalizeCatalogRepo(requireContext(), text);
                 } catch (IllegalArgumentException ex) {
                     toast(getString(R.string.pif_catalog_repo_invalid));
                     return false;
@@ -300,7 +300,8 @@ public class PifSettings extends DashboardFragment {
 
     private void applyRepoSummary(EditTextPreference repo, String text) {
         if (text == null || text.trim().isEmpty()) {
-            repo.setSummary(R.string.pif_catalog_repo_summary);
+            repo.setSummary(getString(R.string.pif_catalog_repo_summary,
+                    PixelDeviceRepository.defaultCatalogRepo(requireContext())));
         } else {
             repo.setSummary(text.trim());
         }

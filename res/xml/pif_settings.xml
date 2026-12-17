@@ -29,7 +29,6 @@
     <EditTextPreference
         android:key="pif_catalog_repo"
         android:title="@string/pif_catalog_repo_title"
-        android:summary="@string/pif_catalog_repo_summary"
         android:persistent="true"
         android:dialogTitle="@string/pif_catalog_repo_title" />
 
