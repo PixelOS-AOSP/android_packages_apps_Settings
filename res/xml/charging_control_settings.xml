@@ -40,6 +40,19 @@
             android:summary="@string/charging_optimization_mode_adaptive_summary" />
 
         <com.android.settingslib.widget.SelectorWithWidgetPreference
+            android:key="charging_control_mode_custom"
+            android:title="@string/charging_control_mode_custom_title"
+            android:summary="@string/charging_control_mode_custom_summary" />
+
+        <com.android.settings.lineage.health.StartTimePreference
+            android:key="charging_control_start_time"
+            android:title="@string/charging_control_start_time_title" />
+
+        <com.android.settings.lineage.health.TargetTimePreference
+            android:key="charging_control_target_time"
+            android:title="@string/charging_control_target_time_title" />
+
+        <com.android.settingslib.widget.SelectorWithWidgetPreference
             android:key="charging_control_mode_limit"
             android:title="@string/charging_control_limit_title" />
 
