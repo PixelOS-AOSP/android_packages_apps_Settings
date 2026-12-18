@@ -30,6 +30,7 @@ import android.view.View;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.fragment.app.DialogFragment;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceManager;
 import androidx.preference.PreferenceScreen;
@@ -39,6 +40,7 @@ import androidx.recyclerview.widget.SimpleItemAnimator;
 import com.android.internal.lineage.health.HealthInterface;
 import com.android.settings.R;
 import com.android.settings.SettingsPreferenceFragment;
+import com.android.settings.lineage.CustomDialogPreference;
 import com.android.settings.search.BaseSearchIndexProvider;
 import com.android.settingslib.search.SearchIndexable;
 import com.android.settingslib.widget.FooterPreference;
@@ -51,8 +53,8 @@ import java.util.List;
 
 /**
  * Charging optimization, in the Pixel layout: an illustration, a main switch, the Adaptive
- * Charging and charge limit options, a limit slider and a footer. Scheduled charging
- * is retained until the user selects a replacement mode.
+ * Charging, custom schedule and charge limit options, the schedule times, a limit slider and
+ * a footer.
  */
 @SearchIndexable
 public class ChargingControlSettings extends SettingsPreferenceFragment implements
@@ -66,6 +68,9 @@ public class ChargingControlSettings extends SettingsPreferenceFragment implemen
     private static final String CHARGING_CONTROL_MODES_PREF = "charging_control_modes";
     private static final String CHARGING_CONTROL_MODE_ADAPTIVE_PREF =
             "charging_control_mode_adaptive";
+    private static final String CHARGING_CONTROL_MODE_CUSTOM_PREF = "charging_control_mode_custom";
+    private static final String CHARGING_CONTROL_START_TIME_PREF = "charging_control_start_time";
+    private static final String CHARGING_CONTROL_TARGET_TIME_PREF = "charging_control_target_time";
     private static final String CHARGING_CONTROL_MODE_LIMIT_PREF = "charging_control_mode_limit";
     private static final String CHARGING_CONTROL_LIMIT_PREF = "charging_control_charging_limit";
     private static final String CHARGING_CONTROL_FOOTER_PREF = "charging_control_footer";
@@ -74,6 +79,9 @@ public class ChargingControlSettings extends SettingsPreferenceFragment implemen
     private MainSwitchPreference mChargingControlEnabledPref;
     private Preference mModesPref;
     private SelectorWithWidgetPreference mAdaptivePref;
+    private SelectorWithWidgetPreference mCustomModePref;
+    private StartTimePreference mStartTimePref;
+    private TargetTimePreference mTargetTimePref;
     private SelectorWithWidgetPreference mLimitModePref;
     private ChargingLimitPreference mChargingControlLimitPref;
     private FooterPreference mFooterPref;
@@ -108,6 +116,10 @@ public class ChargingControlSettings extends SettingsPreferenceFragment implemen
         mModesPref = prefSet.findPreference(CHARGING_CONTROL_MODES_PREF);
         mAdaptivePref = prefSet.findPreference(CHARGING_CONTROL_MODE_ADAPTIVE_PREF);
         mAdaptivePref.setOnClickListener(this);
+        mCustomModePref = prefSet.findPreference(CHARGING_CONTROL_MODE_CUSTOM_PREF);
+        mCustomModePref.setOnClickListener(this);
+        mStartTimePref = prefSet.findPreference(CHARGING_CONTROL_START_TIME_PREF);
+        mTargetTimePref = prefSet.findPreference(CHARGING_CONTROL_TARGET_TIME_PREF);
         mLimitModePref = prefSet.findPreference(CHARGING_CONTROL_MODE_LIMIT_PREF);
         mLimitModePref.setOnClickListener(this);
         mChargingControlLimitPref = prefSet.findPreference(CHARGING_CONTROL_LIMIT_PREF);
@@ -157,14 +169,33 @@ public class ChargingControlSettings extends SettingsPreferenceFragment implemen
         return -1;
     }
 
+    @Override
+    public void onDisplayPreferenceDialog(final Preference preference) {
+        if (!(preference instanceof CustomDialogPreference)) {
+            super.onDisplayPreferenceDialog(preference);
+            return;
+        }
+        final DialogFragment f = CustomDialogPreference.CustomPreferenceDialogFragment
+                .newInstance(preference.getKey());
+        f.setTargetFragment(this, 0);
+        f.show(getFragmentManager(), "dialog_preference");
+        onDialogShowing();
+    }
+
     private void refreshUi() {
         final boolean enabled = mHealthInterface.getEnabled();
         final int mode = mHealthInterface.getMode();
+        final boolean manualMode = mode == MODE_MANUAL;
         final boolean limitMode = mLimitSupported && mode == MODE_LIMIT;
 
         mChargingControlEnabledPref.setChecked(enabled);
         mModesPref.setVisible(enabled);
         mAdaptivePref.setChecked(mode == MODE_AUTO);
+        mCustomModePref.setChecked(manualMode);
+        mStartTimePref.setVisible(manualMode);
+        mStartTimePref.setValue(mStartTimePref.getTimeSetting());
+        mTargetTimePref.setVisible(manualMode);
+        mTargetTimePref.setValue(mTargetTimePref.getTimeSetting());
         mLimitModePref.setVisible(mLimitSupported);
         mLimitModePref.setChecked(limitMode);
         mChargingControlLimitPref.setVisible(limitMode);
@@ -180,7 +211,7 @@ public class ChargingControlSettings extends SettingsPreferenceFragment implemen
             footer = R.string.charging_optimization_footer_limit;
             animation = R.raw.charging_optimization_charge_limit;
         } else {
-            footer = mode == MODE_MANUAL ? R.string.charging_optimization_footer_manual
+            footer = manualMode ? R.string.charging_optimization_footer_manual
                     : R.string.charging_optimization_footer_adaptive;
             animation = R.raw.charging_optimization_adaptive;
         }
@@ -228,7 +259,15 @@ public class ChargingControlSettings extends SettingsPreferenceFragment implemen
 
     @Override
     public void onRadioButtonClicked(final SelectorWithWidgetPreference preference) {
-        mHealthInterface.setMode(preference == mLimitModePref ? MODE_LIMIT : MODE_AUTO);
+        final int mode;
+        if (preference == mLimitModePref) {
+            mode = MODE_LIMIT;
+        } else if (preference == mCustomModePref) {
+            mode = MODE_MANUAL;
+        } else {
+            mode = MODE_AUTO;
+        }
+        mHealthInterface.setMode(mode);
         refreshUi();
     }
 
@@ -241,6 +280,9 @@ public class ChargingControlSettings extends SettingsPreferenceFragment implemen
                 result.add(CHARGING_CONTROL_PREF);
                 result.add(CHARGING_CONTROL_ENABLED_PREF);
                 result.add(CHARGING_CONTROL_MODE_ADAPTIVE_PREF);
+                result.add(CHARGING_CONTROL_MODE_CUSTOM_PREF);
+                result.add(CHARGING_CONTROL_START_TIME_PREF);
+                result.add(CHARGING_CONTROL_TARGET_TIME_PREF);
                 result.add(CHARGING_CONTROL_MODE_LIMIT_PREF);
                 result.add(CHARGING_CONTROL_LIMIT_PREF);
             } else if (!HealthInterface.getInstance(context).allowFineGrainedSettings()) {
