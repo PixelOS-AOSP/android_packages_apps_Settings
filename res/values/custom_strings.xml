@@ -497,7 +497,7 @@
     <string name="charging_optimization_mode_limit_title">Limit to <xliff:g id="percent">%1$d</xliff:g>%%</string>
     <string name="charging_optimization_mode_limit_summary">Your device will only charge to <xliff:g id="percent">%1$d</xliff:g>%% battery</string>
     <string name="charging_optimization_footer_off">To help extend battery lifespan, turn on charging optimization</string>
-    <string name="charging_optimization_footer_manual">Your saved charging schedule is active. Selecting another option will replace it.</string>
+    <string name="charging_optimization_footer_manual">To extend battery lifespan, charging is held when you plug in after the start time and finishes by the target time.</string>
     <string name="charging_optimization_footer_adaptive">To extend battery lifespan, Adaptive Charging holds the charge and finishes charging before your next alarm. If no alarm is set, your device charges normally.</string>
     <string name="charging_optimization_footer_limit">This helps extend battery lifespan. Charging stops at the limit while the device stays plugged in.</string>
     <string name="charging_optimization_illustration_description">Charging optimization animation</string>
