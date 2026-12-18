@@ -27,7 +27,6 @@ import android.widget.Toast;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AlertDialog;
-import androidx.preference.EditTextPreference;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceCategory;
 import androidx.preference.SwitchPreferenceCompat;
@@ -79,7 +78,6 @@ public class PifSettings extends DashboardFragment {
     @Override
     public void onCreatePreferences(Bundle savedInstanceState, String rootKey) {
         super.onCreatePreferences(savedInstanceState, rootKey);
-        bindCatalogRepo();
         Preference fetch = findPreference("pif_fetch");
         if (fetch != null) {
             fetch.setOnPreferenceClickListener(p -> {
@@ -277,54 +275,17 @@ public class PifSettings extends DashboardFragment {
         }
     }
 
-    private void bindCatalogRepo() {
-        EditTextPreference repo = findPreference("pif_catalog_repo");
-        if (repo == null) return;
-        repo.setOnBindEditTextListener(edit -> edit.setSingleLine(true));
-        repo.setOnPreferenceChangeListener((p, value) -> {
-            String text = value == null ? "" : String.valueOf(value).trim();
-            if (!text.isEmpty()) {
-                try {
-                    text = PixelDeviceRepository.normalizeCatalogRepo(requireContext(), text);
-                } catch (IllegalArgumentException ex) {
-                    toast(getString(R.string.pif_catalog_repo_invalid));
-                    return false;
-                }
-            }
-            repo.setText(text);
-            applyRepoSummary(repo, text);
-            return false;
-        });
-        applyRepoSummary(repo, repo.getText());
-    }
-
-    private void applyRepoSummary(EditTextPreference repo, String text) {
-        if (text == null || text.trim().isEmpty()) {
-            repo.setSummary(getString(R.string.pif_catalog_repo_summary,
-                    PixelDeviceRepository.defaultCatalogRepo(requireContext())));
-        } else {
-            repo.setSummary(text.trim());
-        }
-    }
-
-    private String catalogRepo() {
-        EditTextPreference repo = findPreference("pif_catalog_repo");
-        if (repo == null || repo.getText() == null) return "";
-        return repo.getText().trim();
-    }
-
     private void fetchProfiles() {
         if (mFetching || !isAdded()) return;
         mFetching = true;
         Preference fetch = findPreference("pif_fetch");
         if (fetch != null) fetch.setEnabled(false);
-        String repo = catalogRepo();
         android.content.Context context = getContext();
         new Thread(() -> {
             PixelDeviceRepository.Catalog catalog = null;
             Exception error = null;
             try {
-                catalog = PixelDeviceRepository.fetchPifCatalog(context, repo);
+                catalog = PixelDeviceRepository.fetchPifCatalog(context);
             } catch (Exception e) {
                 error = e;
             }
