@@ -20,14 +20,21 @@ import static com.android.internal.lineage.health.HealthInterface.MODE_AUTO;
 import static com.android.internal.lineage.health.HealthInterface.MODE_LIMIT;
 import static com.android.internal.lineage.health.HealthInterface.MODE_MANUAL;
 
+import android.app.ActionBar;
 import android.content.Context;
 import android.os.Bundle;
 import android.view.Menu;
 import android.view.MenuInflater;
 import android.view.MenuItem;
+import android.view.View;
 
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.preference.Preference;
+import androidx.preference.PreferenceManager;
 import androidx.preference.PreferenceScreen;
+import androidx.recyclerview.widget.RecyclerView;
+import androidx.recyclerview.widget.SimpleItemAnimator;
 
 import com.android.internal.lineage.health.HealthInterface;
 import com.android.settings.R;
@@ -75,15 +82,21 @@ public class ChargingControlSettings extends SettingsPreferenceFragment implemen
     private boolean mLimitSupported;
 
     private static final int MENU_RESET = Menu.FIRST;
+    private static final long ITEM_ADD_DURATION_MS = 200L;
+    private static final long ITEM_REMOVE_DURATION_MS = 150L;
+    private static final long ITEM_MOVE_DURATION_MS = 250L;
 
     @Override
-    public void onActivityCreated(final Bundle savedInstanceState) {
-        super.onActivityCreated(savedInstanceState);
+    public void onCreatePreferences(final Bundle savedInstanceState, final String rootKey) {
+        super.onCreatePreferences(savedInstanceState, rootKey);
+
+        setAnimationAllowed(true);
+        getPreferenceManager().setPreferenceComparisonCallback(
+                new PreferenceManager.SimplePreferenceComparisonCallback());
 
         addPreferencesFromResource(R.xml.charging_control_settings);
-        getActivity().getActionBar().setTitle(R.string.charging_control_title);
 
-        mHealthInterface = HealthInterface.getInstance(getActivity());
+        mHealthInterface = HealthInterface.getInstance(requireContext());
         mLimitSupported = mHealthInterface.allowFineGrainedSettings();
 
         final PreferenceScreen prefSet = getPreferenceScreen();
@@ -107,6 +120,30 @@ public class ChargingControlSettings extends SettingsPreferenceFragment implemen
 
         setHasOptionsMenu(true);
         refreshUi();
+    }
+
+    @Override
+    public void onViewCreated(@NonNull final View view, @Nullable final Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
+
+        final RecyclerView listView = getListView();
+        if (listView != null
+                && listView.getItemAnimator() instanceof SimpleItemAnimator animator) {
+            animator.setSupportsChangeAnimations(false);
+            animator.setAddDuration(ITEM_ADD_DURATION_MS);
+            animator.setRemoveDuration(ITEM_REMOVE_DURATION_MS);
+            animator.setMoveDuration(ITEM_MOVE_DURATION_MS);
+        }
+    }
+
+    @Override
+    public void onActivityCreated(final Bundle savedInstanceState) {
+        super.onActivityCreated(savedInstanceState);
+
+        final ActionBar actionBar = getActivity() != null ? getActivity().getActionBar() : null;
+        if (actionBar != null) {
+            actionBar.setTitle(R.string.charging_control_title);
+        }
     }
 
     @Override
@@ -182,8 +219,9 @@ public class ChargingControlSettings extends SettingsPreferenceFragment implemen
     @Override
     public boolean onPreferenceChange(final Preference preference, final Object objValue) {
         if (preference == mChargingControlEnabledPref) {
-            mHealthInterface.setEnabled((Boolean) objValue);
+            final boolean updated = mHealthInterface.setEnabled((Boolean) objValue);
             refreshUi();
+            return updated;
         }
         return true;
     }
