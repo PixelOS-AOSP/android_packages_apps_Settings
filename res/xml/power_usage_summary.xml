@@ -66,6 +66,22 @@
             android:title="@string/smart_battery_manager_title"
             settings:controller="com.android.settings.fuelgauge.batterytip.BatteryManagerPreferenceController"
             settings:keywords="@string/keywords_battery_adaptive_preferences" />
+
+        <Preference
+            android:key="charging_control"
+            android:title="@string/charging_control_title"
+            android:summary="@string/charging_control_summary"
+            android:fragment="com.android.settings.lineage.health.ChargingControlSettings"
+            settings:controller="com.android.settings.lineage.health.ChargingControlPreferenceController" />
+
+        <!-- Charging speed -->
+        <ListPreference
+            android:entries="@*android:array/charging_speed_entries"
+            android:entryValues="@*android:array/charging_speed_values"
+            android:key="charging_speed"
+            android:summary="%s"
+            android:title="@*android:string/charging_speed"
+            settings:controller="com.android.settings.fuelgauge.ChargingSpeedPreferenceController" />
     </com.android.settingslib.widget.UntitledPreferenceCategory>
 
     <com.android.settingslib.widget.UntitledPreferenceCategory
@@ -76,22 +92,6 @@
             android:summary="@string/battery_percentage_description"
             settings:controller="com.android.settings.display.BatteryPercentagePreferenceController" />
     </com.android.settingslib.widget.UntitledPreferenceCategory>
-
-    <Preference
-        android:key="charging_control"
-        android:title="@string/charging_control_title"
-        android:summary="@string/charging_control_summary"
-        android:fragment="com.android.settings.lineage.health.ChargingControlSettings"
-        settings:controller="com.android.settings.lineage.health.ChargingControlPreferenceController" />
-
-    <!-- Charging speed -->
-    <ListPreference
-        android:entries="@*android:array/charging_speed_entries"
-        android:entryValues="@*android:array/charging_speed_values"
-        android:key="charging_speed"
-        android:summary="%s"
-        android:title="@*android:string/charging_speed"
-        settings:controller="com.android.settings.fuelgauge.ChargingSpeedPreferenceController" />
 
     <com.android.settingslib.widget.FooterPreference
         android:key="power_usage_footer"
