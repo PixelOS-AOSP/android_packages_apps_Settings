@@ -62,6 +62,15 @@
 
     </com.android.settingslib.widget.UntitledPreferenceCategory>
 
+    <com.android.settingslib.widget.UntitledPreferenceCategory
+        android:key="charging_control_schedule_limit_category">
+
+        <com.android.settings.lineage.health.ChargingLimitPreference
+            android:key="charging_control_schedule_limit"
+            android:title="@string/charging_control_schedule_limit_title" />
+
+    </com.android.settingslib.widget.UntitledPreferenceCategory>
+
     <com.android.settingslib.widget.FooterPreference
         android:key="charging_control_footer"
         android:selectable="false"
