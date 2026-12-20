@@ -513,4 +513,8 @@
     <string name="network_options_title">Options</string>
     <string name="network_traffic_autohide_title">Hide when inactive</string>
     <string name="network_traffic_autohide_summary">Hide when both upload and download speeds are below 1 KB/s</string>
+
+    <!-- Lock screen power menu preference. Powering off or restarting will require authentication. [CHAR LIMIT=None] -->
+    <string name="lockscreen_power_menu_require_unlock_title">Lock power off and restart</string>
+    <string name="lockscreen_power_menu_require_unlock_summary">Require unlock to power off or restart from the lock screen</string>
 </resources>
