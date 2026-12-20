@@ -53,8 +53,8 @@ import java.util.List;
 
 /**
  * Charging optimization, in the Pixel layout: an illustration, a main switch, the Adaptive
- * Charging, custom schedule and charge limit options, the schedule times, a limit slider and
- * a footer.
+ * Charging, custom schedule and charge limit options, the schedule times, the limit sliders
+ * and a footer.
  */
 @SearchIndexable
 public class ChargingControlSettings extends SettingsPreferenceFragment implements
@@ -73,6 +73,10 @@ public class ChargingControlSettings extends SettingsPreferenceFragment implemen
     private static final String CHARGING_CONTROL_TARGET_TIME_PREF = "charging_control_target_time";
     private static final String CHARGING_CONTROL_MODE_LIMIT_PREF = "charging_control_mode_limit";
     private static final String CHARGING_CONTROL_LIMIT_PREF = "charging_control_charging_limit";
+    private static final String CHARGING_CONTROL_SCHEDULE_LIMIT_CATEGORY_PREF =
+            "charging_control_schedule_limit_category";
+    private static final String CHARGING_CONTROL_SCHEDULE_LIMIT_PREF =
+            "charging_control_schedule_limit";
     private static final String CHARGING_CONTROL_FOOTER_PREF = "charging_control_footer";
 
     private IllustrationPreference mIllustrationPref;
@@ -84,10 +88,13 @@ public class ChargingControlSettings extends SettingsPreferenceFragment implemen
     private TargetTimePreference mTargetTimePref;
     private SelectorWithWidgetPreference mLimitModePref;
     private ChargingLimitPreference mChargingControlLimitPref;
+    private Preference mScheduleLimitCategoryPref;
+    private ChargingLimitPreference mScheduleLimitPref;
     private FooterPreference mFooterPref;
 
     private HealthInterface mHealthInterface;
     private boolean mLimitSupported;
+    private boolean mScheduleLimitSupported;
 
     private static final int MENU_RESET = Menu.FIRST;
     private static final long ITEM_ADD_DURATION_MS = 200L;
@@ -106,6 +113,7 @@ public class ChargingControlSettings extends SettingsPreferenceFragment implemen
 
         mHealthInterface = HealthInterface.getInstance(requireContext());
         mLimitSupported = mHealthInterface.allowFineGrainedSettings();
+        mScheduleLimitSupported = mHealthInterface.isScheduleLimitSupported();
 
         final PreferenceScreen prefSet = getPreferenceScreen();
         mIllustrationPref = prefSet.findPreference(CHARGING_CONTROL_ILLUSTRATION_PREF);
@@ -124,6 +132,11 @@ public class ChargingControlSettings extends SettingsPreferenceFragment implemen
         mLimitModePref.setOnClickListener(this);
         mChargingControlLimitPref = prefSet.findPreference(CHARGING_CONTROL_LIMIT_PREF);
         mChargingControlLimitPref.setOnLimitChangedListener(this::updateLimitText);
+        mScheduleLimitCategoryPref =
+                prefSet.findPreference(CHARGING_CONTROL_SCHEDULE_LIMIT_CATEGORY_PREF);
+        mScheduleLimitPref = prefSet.findPreference(CHARGING_CONTROL_SCHEDULE_LIMIT_PREF);
+        mScheduleLimitPref.setValueSummary(R.string.charging_control_schedule_limit_summary);
+        mScheduleLimitPref.setOnLimitChangedListener(this::onScheduleLimitChanged);
         mFooterPref = prefSet.findPreference(CHARGING_CONTROL_FOOTER_PREF);
 
         if (!mLimitSupported && mHealthInterface.getMode() == MODE_LIMIT) {
@@ -187,6 +200,8 @@ public class ChargingControlSettings extends SettingsPreferenceFragment implemen
         final int mode = mHealthInterface.getMode();
         final boolean manualMode = mode == MODE_MANUAL;
         final boolean limitMode = mLimitSupported && mode == MODE_LIMIT;
+        final boolean scheduleMode = mode == MODE_AUTO || manualMode;
+        final int limit = mHealthInterface.getLimit();
 
         mChargingControlEnabledPref.setChecked(enabled);
         mModesPref.setVisible(enabled);
@@ -199,20 +214,23 @@ public class ChargingControlSettings extends SettingsPreferenceFragment implemen
         mLimitModePref.setVisible(mLimitSupported);
         mLimitModePref.setChecked(limitMode);
         mChargingControlLimitPref.setVisible(limitMode);
-        mChargingControlLimitPref.setValue(mHealthInterface.getLimit());
-        updateLimitText(mHealthInterface.getLimit());
+        mChargingControlLimitPref.setValue(limit);
+        mScheduleLimitCategoryPref.setVisible(enabled && scheduleMode && mScheduleLimitSupported);
+        mScheduleLimitPref.setValue(limit);
+        updateLimitText(limit);
 
-        final int footer;
+        final CharSequence footer;
         final int animation;
         if (!enabled) {
-            footer = R.string.charging_optimization_footer_off;
+            footer = getText(R.string.charging_optimization_footer_off);
             animation = R.raw.charging_optimization_off;
         } else if (limitMode) {
-            footer = R.string.charging_optimization_footer_limit;
+            footer = getText(R.string.charging_optimization_footer_limit);
             animation = R.raw.charging_optimization_charge_limit;
         } else {
-            footer = manualMode ? R.string.charging_optimization_footer_manual
-                    : R.string.charging_optimization_footer_adaptive;
+            footer = mScheduleLimitSupported ? getScheduleFooter(limit)
+                    : getText(manualMode ? R.string.charging_optimization_footer_manual
+                            : R.string.charging_optimization_footer_adaptive);
             animation = R.raw.charging_optimization_adaptive;
         }
         mFooterPref.setTitle(footer);
@@ -226,6 +244,17 @@ public class ChargingControlSettings extends SettingsPreferenceFragment implemen
         mLimitModePref.setTitle(getString(R.string.charging_optimization_mode_limit_title, limit));
         mLimitModePref.setSummary(
                 getString(R.string.charging_optimization_mode_limit_summary, limit));
+    }
+
+    private void onScheduleLimitChanged(final int limit) {
+        updateLimitText(limit);
+        mFooterPref.setTitle(getScheduleFooter(limit));
+    }
+
+    private CharSequence getScheduleFooter(final int limit) {
+        return getString(mCustomModePref.isChecked()
+                ? R.string.charging_optimization_footer_manual_limit
+                : R.string.charging_optimization_footer_adaptive_limit, limit);
     }
 
     @Override
@@ -285,9 +314,16 @@ public class ChargingControlSettings extends SettingsPreferenceFragment implemen
                 result.add(CHARGING_CONTROL_TARGET_TIME_PREF);
                 result.add(CHARGING_CONTROL_MODE_LIMIT_PREF);
                 result.add(CHARGING_CONTROL_LIMIT_PREF);
-            } else if (!HealthInterface.getInstance(context).allowFineGrainedSettings()) {
-                result.add(CHARGING_CONTROL_MODE_LIMIT_PREF);
-                result.add(CHARGING_CONTROL_LIMIT_PREF);
+                result.add(CHARGING_CONTROL_SCHEDULE_LIMIT_PREF);
+            } else {
+                final HealthInterface healthInterface = HealthInterface.getInstance(context);
+                if (!healthInterface.allowFineGrainedSettings()) {
+                    result.add(CHARGING_CONTROL_MODE_LIMIT_PREF);
+                    result.add(CHARGING_CONTROL_LIMIT_PREF);
+                }
+                if (!healthInterface.isScheduleLimitSupported()) {
+                    result.add(CHARGING_CONTROL_SCHEDULE_LIMIT_PREF);
+                }
             }
             return result;
         }
