@@ -83,6 +83,12 @@
             android:summary="@string/lockscreen_privacy_tiles_switch_summary"
             settings:controller="com.android.settings.display.LockscreenTileAccessPreferenceController" />
 
+        <com.android.settingslib.RestrictedSwitchPreference
+            android:key="lockscreen_power_menu_require_unlock_switch"
+            android:title="@string/lockscreen_power_menu_require_unlock_title"
+            android:summary="@string/lockscreen_power_menu_require_unlock_summary"
+            settings:controller="com.android.settings.display.PowerMenuRequireUnlockPreferenceController" />
+
         <!-- Shortcuts -->
         <Preference
             android:key="customizable_lock_screen_quick_affordances"
