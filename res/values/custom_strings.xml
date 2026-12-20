@@ -522,4 +522,8 @@
     <!-- Pocket mode -->
     <string name="pocket_judge_title">Pocket mode</string>
     <string name="pocket_judge_summary">Block touches, buttons and fingerprint unlock while the device is in a pocket</string>
+
+    <!-- Lock screen power menu preference. Powering off or restarting will require authentication. [CHAR LIMIT=None] -->
+    <string name="lockscreen_power_menu_require_unlock_title">Lock power off and restart</string>
+    <string name="lockscreen_power_menu_require_unlock_summary">Require unlock to power off or restart from the lock screen</string>
 </resources>
