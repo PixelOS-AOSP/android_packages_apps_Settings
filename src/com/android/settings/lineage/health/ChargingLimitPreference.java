@@ -12,6 +12,7 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.annotation.StringRes;
 import androidx.preference.PreferenceViewHolder;
 
 import com.android.internal.lineage.health.HealthInterface;
@@ -33,6 +34,8 @@ public class ChargingLimitPreference extends SliderPreference
     private boolean mTrackingTouch;
     @Nullable
     private IntConsumer mOnLimitChangedListener;
+    @StringRes
+    private int mValueSummaryRes = R.string.charging_control_limit_summary;
 
     private final HealthInterface mHealthInterface;
 
@@ -48,6 +51,10 @@ public class ChargingLimitPreference extends SliderPreference
     /** Called with the slider value while it moves, and with the saved value. */
     public void setOnLimitChangedListener(@Nullable final IntConsumer listener) {
         mOnLimitChangedListener = listener;
+    }
+
+    public void setValueSummary(@StringRes final int resId) {
+        mValueSummaryRes = resId;
     }
 
     @Override
@@ -124,7 +131,7 @@ public class ChargingLimitPreference extends SliderPreference
     private void updateValue(final int value) {
         if (value > 0 && mChargingLimitValue != null) {
             mChargingLimitValue.setText(
-                    getContext().getString(R.string.charging_control_limit_summary, value));
+                    getContext().getString(mValueSummaryRes, value));
         }
     }
 }
