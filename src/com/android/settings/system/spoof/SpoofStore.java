@@ -22,7 +22,7 @@ import android.content.Context;
 import android.net.Uri;
 import android.provider.Settings;
 import android.security.trickystore.KeyBoxManager;
-import android.security.trickystore.TrickyStoreService;
+import android.security.trickystore.TrickyStoreTargets;
 import android.text.TextUtils;
 import android.util.Base64;
 import android.util.Log;
@@ -144,7 +144,7 @@ final class SpoofStore {
 
     static void resetDefaults(ContentResolver cr) {
         putString(cr, Settings.Secure.SPOOF_TRICKYSTORE_TARGET,
-                TrickyStoreService.DEFAULT_TARGET_LIST);
+                TrickyStoreTargets.DEFAULT_TARGET_LIST);
         putString(cr, Settings.Secure.SPOOF_TRICKYSTORE_PATCH, "");
         putString(cr, Settings.Secure.SPOOF_PIF_CONFIG, "");
     }
