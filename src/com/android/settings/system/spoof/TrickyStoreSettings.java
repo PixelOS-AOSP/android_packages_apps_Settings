@@ -22,6 +22,7 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.provider.Settings;
 import android.security.trickystore.TrickyStoreService;
+import android.security.trickystore.TrickyStoreTargets;
 import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultLauncher;
@@ -141,7 +142,7 @@ public class TrickyStoreSettings extends DashboardFragment {
         Preference targets = findPreference("ts_targets");
         if (targets != null) {
             String list = SpoofStore.getString(cr, Settings.Secure.SPOOF_TRICKYSTORE_TARGET);
-            if (list == null) list = TrickyStoreService.DEFAULT_TARGET_LIST;
+            if (list == null) list = TrickyStoreTargets.DEFAULT_TARGET_LIST;
             int count = SpoofStore.readTargetMap(list).size();
             targets.setSummary(getString(R.string.spoof_target_count, count));
         }

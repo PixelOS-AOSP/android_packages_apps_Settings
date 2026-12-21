@@ -22,7 +22,7 @@ import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
 import android.os.Bundle;
 import android.provider.Settings;
-import android.security.trickystore.TrickyStoreService;
+import android.security.trickystore.TrickyStoreTargets;
 
 import androidx.appcompat.app.AlertDialog;
 import androidx.preference.CheckBoxPreference;
@@ -161,7 +161,7 @@ public abstract class SpoofAppListFragment extends SettingsPreferenceFragment {
         if (mode() == Mode.TRICKY) {
             if (SpoofStore.getString(cr, Settings.Secure.SPOOF_TRICKYSTORE_TARGET) == null) {
                 SpoofStore.putString(cr, Settings.Secure.SPOOF_TRICKYSTORE_TARGET,
-                        TrickyStoreService.DEFAULT_TARGET_LIST);
+                        TrickyStoreTargets.DEFAULT_TARGET_LIST);
             }
         }
     }
@@ -194,7 +194,7 @@ public abstract class SpoofAppListFragment extends SettingsPreferenceFragment {
             boolean isSystem = (info.flags & ApplicationInfo.FLAG_SYSTEM) != 0;
             boolean isSelected = selected.contains(info.packageName);
             if (mode() == Mode.TRICKY
-                    && TrickyStoreService.XPOSED_PACKAGES.contains(info.packageName)) {
+                    && TrickyStoreTargets.XPOSED_PACKAGES.contains(info.packageName)) {
                 continue;
             }
             if (hidden.contains(info.packageName) && !isSelected) continue;
