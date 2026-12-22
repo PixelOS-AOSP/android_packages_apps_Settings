@@ -19,6 +19,7 @@ package com.android.settings.gestures;
 import android.app.settings.SettingsEnums;
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.hardware.display.AmbientDisplayConfiguration;
 
 import com.android.settings.R;
 import com.android.settings.dashboard.DashboardFragment;
@@ -83,7 +84,13 @@ public class PickupGestureSettings extends DashboardFragment {
     }
 
     public static final BaseSearchIndexProvider SEARCH_INDEX_DATA_PROVIDER =
-            new BaseSearchIndexProvider(R.xml.pick_up_gesture_settings);
+            new BaseSearchIndexProvider(R.xml.pick_up_gesture_settings) {
+
+                @Override
+                protected boolean isPageSearchEnabled(Context context) {
+                    return new AmbientDisplayConfiguration(context).dozePickupSensorAvailable();
+                }
+            };
 
 }
 // LINT.ThenChange(PickupGestureApiScreen.kt)
