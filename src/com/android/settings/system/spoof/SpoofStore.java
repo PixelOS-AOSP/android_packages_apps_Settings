@@ -20,6 +20,7 @@ import android.app.ActivityManager;
 import android.content.ContentResolver;
 import android.content.Context;
 import android.net.Uri;
+import android.os.PowerManager;
 import android.provider.Settings;
 import android.security.trickystore.KeyBoxManager;
 import android.security.trickystore.TrickyStoreTargets;
@@ -126,8 +127,12 @@ final class SpoofStore {
      * fingerprint or keybox; this only asks before wiping Play Store data.
      */
     static void confirmClearPlayStore(Context context, int messageRes) {
+        confirmClearPlayStore(context, messageRes, null);
+    }
+
+    static void confirmClearPlayStore(Context context, int messageRes, Runnable onDismiss) {
         if (context == null) return;
-        new AlertDialog.Builder(context)
+        AlertDialog.Builder builder = new AlertDialog.Builder(context)
                 .setTitle(R.string.pif_wipe_playstore_title)
                 .setMessage(messageRes)
                 .setPositiveButton(R.string.pif_wipe_confirm, (dialog, which) -> {
@@ -137,8 +142,27 @@ final class SpoofStore {
                     } catch (RuntimeException e) {
                         Log.w(TAG, "Could not clear Play Store data", e);
                     }
+                });
+        if (onDismiss != null) {
+            builder.setOnDismissListener(dialog -> onDismiss.run());
+        }
+        builder.setNegativeButton(android.R.string.cancel, null).show();
+    }
+
+    /**
+     * The ro.appcompat_override properties DroidGuard reads are write-once per
+     * boot, so a changed fingerprint needs a reboot to replace them.
+     */
+    static void confirmReboot(Context context) {
+        if (context == null) return;
+        new AlertDialog.Builder(context)
+                .setTitle(R.string.pif_reboot_title)
+                .setMessage(R.string.pif_reboot_message)
+                .setPositiveButton(R.string.pif_reboot_now, (dialog, which) -> {
+                    PowerManager pm = context.getSystemService(PowerManager.class);
+                    if (pm != null) pm.reboot(null);
                 })
-                .setNegativeButton(android.R.string.cancel, null)
+                .setNegativeButton(R.string.pif_reboot_later, null)
                 .show();
     }
 

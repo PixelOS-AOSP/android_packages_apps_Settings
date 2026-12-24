@@ -436,6 +436,10 @@
     <string name="pif_wipe_playstore_title">Clear Play Store data?</string>
     <string name="pif_wipe_playstore_message">Applying this fingerprint works best with a fresh Play Store session. Clear Play Store app data now? This signs you out and clears its local cache and download queue.</string>
     <string name="pif_wipe_confirm">Clear data</string>
+    <string name="pif_reboot_title">Reboot required</string>
+    <string name="pif_reboot_message">Reboot to apply the new fingerprint. The system properties DroidGuard reads are only updated at boot.</string>
+    <string name="pif_reboot_now">Reboot now</string>
+    <string name="pif_reboot_later">Later</string>
     <string name="pif_failed">Failed: <xliff:g id="error" example="timeout">%1$s</xliff:g></string>
     <string name="pif_invalid_fingerprint">Invalid fingerprint format</string>
     <string name="pif_no_devices">No devices found</string>
