@@ -347,6 +347,10 @@ public class PifSettings extends DashboardFragment {
         for (int i = 0; i < profiles.size(); i++) {
             PixelDeviceRepository.PixelProfile profile = profiles.get(i);
             String label = profile.model == null ? profile.codename : profile.model;
+            // Preview catalog entries use a <device>_beta product.
+            if (profile.product != null && profile.product.endsWith("_beta")) {
+                label = label + " " + getString(R.string.pif_beta);
+            }
             if (recommended.equals(profile.codename)) {
                 label = label + " — " + getString(R.string.pif_recommended);
                 checked = i;
