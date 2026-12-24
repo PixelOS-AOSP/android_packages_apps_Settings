@@ -238,6 +238,15 @@ final class SpoofStore {
         out.put("SECURITY_PATCH", profile.securityPatch);
         String initialSdk = PixelDeviceRepository.sdkForProfile(profile);
         if (initialSdk != null) out.put("DEVICE_INITIAL_SDK_INT", initialSdk);
+        if (profile.systemProperties != null) {
+            for (Map.Entry<String, String> property : profile.systemProperties.entrySet()) {
+                if (property.getKey() == null || property.getKey().isEmpty()
+                        || property.getValue() == null || property.getValue().isEmpty()) {
+                    continue;
+                }
+                out.put(property.getKey(), property.getValue());
+            }
+        }
         if (profile.isCanary && profile.securityPatch != null && profile.securityPatch.length() >= 7) {
             out.put("_canary_month", profile.securityPatch.substring(0, 7));
         }
