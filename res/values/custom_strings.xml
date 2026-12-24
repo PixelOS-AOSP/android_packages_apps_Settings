@@ -444,6 +444,7 @@
     <string name="pif_invalid_fingerprint">Invalid fingerprint format</string>
     <string name="pif_no_devices">No devices found</string>
     <string name="pif_select_device">Select device</string>
+    <string name="pif_beta">(Beta)</string>
     <string name="pif_recommended">Recommended</string>
     <string name="pif_advanced">Advanced spoofing</string>
     <string name="pif_spoof_build_title">Spoof build fields</string>
