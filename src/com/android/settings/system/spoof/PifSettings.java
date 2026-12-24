@@ -110,16 +110,20 @@ public class PifSettings extends DashboardFragment {
         SwitchPreferenceCompat finger = findPreference(KEY_VENDING_FINGER);
         if (finger != null) {
             finger.setOnPreferenceChangeListener((p, value) -> {
-                writeRaw(KEY_VENDING_FINGER, Boolean.TRUE.equals(value) ? "1" : "0", false);
-                SpoofStore.confirmClearPlayStore(requireContext(),
-                        R.string.pif_vending_finger_wipe_message);
+                if (writeRaw(KEY_VENDING_FINGER,
+                        Boolean.TRUE.equals(value) ? "1" : "0", false)) {
+                    SpoofStore.confirmClearPlayStore(requireContext(),
+                            R.string.pif_vending_finger_wipe_message, this::promptReboot);
+                }
                 return true;
             });
         }
         SwitchPreferenceCompat sdk = findPreference("spoofVendingSdk");
         if (sdk != null) {
             sdk.setOnPreferenceChangeListener((p, value) -> {
-                writeRaw("spoofVendingSdk", Boolean.TRUE.equals(value) ? "1" : "0", false);
+                if (writeRaw("spoofVendingSdk", Boolean.TRUE.equals(value) ? "1" : "0", false)) {
+                    promptReboot();
+                }
                 return true;
             });
         }
@@ -194,17 +198,27 @@ public class PifSettings extends DashboardFragment {
     }
 
     private void writeFlag(String key, boolean on) {
-        writeRaw(key, on ? "1" : "0", false);
+        if (writeRaw(key, on ? "1" : "0", false)) {
+            promptReboot();
+        }
     }
 
-    private void writeRaw(String key, String value, boolean manual) {
+    private boolean writeRaw(String key, String value, boolean manual) {
+        boolean written = false;
         try {
             SpoofStore.putPifField(requireContext().getContentResolver(), key, value, manual);
             SpoofStore.stopGms(requireContext());
+            written = true;
         } catch (JSONException e) {
             toast(getString(R.string.pif_failed, e.getMessage()));
         }
         refresh();
+        return written;
+    }
+
+    private void promptReboot() {
+        if (!isAdded()) return;
+        SpoofStore.confirmReboot(requireContext());
     }
 
     private void editField(String key, String current) {
@@ -231,7 +245,9 @@ public class PifSettings extends DashboardFragment {
                         toast(getString(R.string.pif_invalid_fingerprint));
                         return;
                     }
-                    writeRaw(key, value, true);
+                    if (writeRaw(key, value, true)) {
+                        promptReboot();
+                    }
                 })
                 .setNegativeButton(android.R.string.cancel, null)
                 .show();
@@ -268,7 +284,8 @@ public class PifSettings extends DashboardFragment {
             SpoofStore.updatePatchIfSimple(cr, json.optString("SECURITY_PATCH", ""));
             SpoofStore.stopGms(requireContext());
             toast(getString(R.string.pif_imported));
-            SpoofStore.confirmClearPlayStore(requireContext(), R.string.pif_wipe_playstore_message);
+            SpoofStore.confirmClearPlayStore(requireContext(), R.string.pif_wipe_playstore_message,
+                    this::promptReboot);
             refresh();
         } catch (Exception e) {
             toast(getString(R.string.pif_failed, e.getMessage()));
@@ -357,7 +374,8 @@ public class PifSettings extends DashboardFragment {
             SpoofStore.updatePatchIfSimple(cr, profile.securityPatch);
             SpoofStore.stopGms(requireContext());
             toast(getString(R.string.pif_fetched_model, profile.model));
-            SpoofStore.confirmClearPlayStore(requireContext(), R.string.pif_wipe_playstore_message);
+            SpoofStore.confirmClearPlayStore(requireContext(), R.string.pif_wipe_playstore_message,
+                    this::promptReboot);
             refresh();
         } catch (JSONException e) {
             toast(getString(R.string.pif_failed, e.getMessage()));
