@@ -23,6 +23,36 @@
     <string name="adb_enable_root">Rooted debugging</string>
     <string name="adb_enable_summary_root">Allow running Android debugging as root</string>
 
+    <!-- SSH access -->
+    <string name="ssh_access_title">SSH access</string>
+    <string name="ssh_access_summary">Log in to a shell from your computer over Wi\u2011Fi or a VPN</string>
+    <string name="ssh_access_notification_title">SSH access is on</string>
+    <string name="ssh_access_notification_message">Tap to turn off SSH access</string>
+    <string name="ssh_access_switch_title">Use SSH access</string>
+    <string name="ssh_access_addresses_title">Connect with</string>
+    <string name="ssh_access_no_network">Connect to Wi\u2011Fi or a VPN to log in</string>
+    <string name="ssh_access_keys_title">Public keys</string>
+    <string name="ssh_access_add_key">Add public key</string>
+    <string name="ssh_access_add_key_summary">A computer with this key can log in, also as root</string>
+    <string name="ssh_access_key_label">Public key</string>
+    <string name="ssh_access_key_hint">Paste the contents of a .pub file, such as id_ed25519.pub</string>
+    <string name="ssh_access_key_invalid">This isn\u2019t a complete public key</string>
+    <string name="ssh_access_unnamed_key">Key without a name</string>
+    <string name="ssh_access_other_entry">Key with options</string>
+    <string name="ssh_access_remove_key">Remove key?</string>
+    <string name="ssh_access_remove_key_message">A computer with the key \u201c<xliff:g id="name" example="user@laptop">%1$s</xliff:g>\u201d can no longer log in.</string>
+    <string name="ssh_access_password_category_title">Password</string>
+    <string name="ssh_access_password_title">Password login</string>
+    <string name="ssh_access_password_summary">Also allow logins with a password, only as shell and from the local network or a VPN</string>
+    <string name="ssh_access_change_password">Change password</string>
+    <string name="ssh_access_set_password">Set SSH password</string>
+    <string name="ssh_access_password_hint">Password</string>
+    <string name="ssh_access_password_confirm_hint">Confirm password</string>
+    <string name="ssh_access_password_too_short">Use at least <xliff:g id="count" example="8">%1$d</xliff:g> characters</string>
+    <string name="ssh_access_password_mismatch">Passwords don\u2019t match</string>
+    <string name="ssh_access_save_failed">Couldn\u2019t save the change</string>
+    <string name="ssh_access_read_failed">Couldn\u2019t read the saved keys</string>
+
     <!-- [CHAR LIMIT=NONE] Device Info screen. Countdown for user taps to enable development settings -->
     <string name="show_dev_countdown_cm">{count, plural,
       =1      {You are now # step away from enabling development settings.}
