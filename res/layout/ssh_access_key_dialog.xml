@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: The PixelOS Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<androidx.core.widget.NestedScrollView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingHorizontal="@dimen/settingslib_expressive_space_small4"
+        android:paddingTop="@dimen/settingslib_expressive_space_small1"
+        android:theme="@style/Theme.Network">
+
+        <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/ssh_key_layout"
+            style="@style/Widget.Network.TextInputLayout.WifiConfig"
+            android:hint="@string/ssh_access_key_label"
+            app:helperTextTextAppearance="@style/TextAppearance.SettingsLib.BodySmall.Emphasized"
+            app:helperText="@string/ssh_access_key_hint"
+            app:endIconMode="clear_text"
+            app:errorEnabled="true"
+            app:hintTextAppearance="@style/TextAppearance.SettingsLib.BodySmall.Emphasized">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/ssh_key"
+                style="@style/Widget.Network.TextInputLayout.WifiConfig.EditText"
+                android:importantForAutofill="no"
+                android:gravity="top|start"
+                android:inputType="textMultiLine|textNoSuggestions|textVisiblePassword"
+                android:maxLength="100000"
+                android:maxLines="6"
+                android:minLines="3"
+                android:typeface="monospace" />
+        </com.google.android.material.textfield.TextInputLayout>
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>

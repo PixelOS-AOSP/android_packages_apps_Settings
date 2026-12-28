@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: The PixelOS Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<PreferenceScreen
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:title="@string/ssh_access_title">
+
+    <com.android.settingslib.widget.MainSwitchPreference
+        android:key="ssh_access_switch"
+        android:title="@string/ssh_access_switch_title"
+        android:persistent="false" />
+
+    <PreferenceCategory
+        android:key="ssh_access_addresses"
+        android:title="@string/ssh_access_addresses_title" />
+
+    <PreferenceCategory
+        android:key="ssh_access_keys"
+        android:title="@string/ssh_access_keys_title">
+
+        <Preference
+            android:key="ssh_access_add_key"
+            android:icon="@drawable/ic_add_24dp"
+            android:title="@string/ssh_access_add_key"
+            android:summary="@string/ssh_access_add_key_summary"
+            android:persistent="false" />
+
+    </PreferenceCategory>
+
+    <com.android.settingslib.widget.UntitledPreferenceCategory
+        android:key="ssh_access_root_login_category">
+
+        <SwitchPreferenceCompat
+            android:key="ssh_access_root_login"
+            android:title="@string/ssh_access_root_login_title"
+            android:summary="@string/ssh_access_root_login_summary"
+            android:persistent="false" />
+
+    </com.android.settingslib.widget.UntitledPreferenceCategory>
+
+</PreferenceScreen>

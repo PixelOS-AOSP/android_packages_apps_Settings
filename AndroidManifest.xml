@@ -272,6 +272,15 @@
         </receiver>
 
         <receiver
+            android:name=".development.SshAccessNotifier"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.LOCKED_BOOT_COMPLETED" />
+                <action android:name="android.intent.action.LOCALE_CHANGED" />
+            </intent-filter>
+        </receiver>
+
+        <receiver
             android:name=".development.VerboseVendorLoggingBootReceiver"
             android:enabled="true"
             android:exported="true">
