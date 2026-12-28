@@ -172,6 +172,12 @@
             android:summary="@string/adb_enable_summary_root"
             android:persistent="false" />
 
+        <com.android.settingslib.PrimarySwitchPreference
+            android:fragment="com.android.settings.development.SshAccessFragment"
+            android:key="enable_ssh_access"
+            android:title="@string/ssh_access_title"
+            android:summary="@string/ssh_access_summary" />
+
         <SwitchPreferenceCompat
             android:key="adb_authorization_timeout"
             android:title="@string/adb_authorization_timeout_title"
