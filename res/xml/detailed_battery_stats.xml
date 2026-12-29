@@ -173,4 +173,10 @@
             android:title="@string/battery_stats_sleep_time"
             android:selectable="false" />
     </PreferenceCategory>
+
+    <SwitchPreferenceCompat
+        android:key="battery_info_notification"
+        android:title="@string/battery_info_notif_setting_title"
+        android:summary="@string/battery_info_notif_setting_summary"
+        settings:controller="com.android.settings.fuelgauge.BatteryInfoNotificationPreferenceController" />
 </PreferenceScreen>
