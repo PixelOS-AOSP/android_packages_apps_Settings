@@ -40,6 +40,7 @@ import androidx.recyclerview.widget.SimpleItemAnimator;
 import com.android.internal.lineage.health.HealthInterface;
 import com.android.settings.R;
 import com.android.settings.SettingsPreferenceFragment;
+import com.android.settings.Utils;
 import com.android.settings.lineage.CustomDialogPreference;
 import com.android.settings.search.BaseSearchIndexProvider;
 import com.android.settingslib.search.SearchIndexable;
@@ -241,9 +242,11 @@ public class ChargingControlSettings extends SettingsPreferenceFragment implemen
     }
 
     private void updateLimitText(final int limit) {
-        mLimitModePref.setTitle(getString(R.string.charging_optimization_mode_limit_title, limit));
+        final String percentage = Utils.formatPercentage(limit);
+        mLimitModePref.setTitle(
+                getString(R.string.charging_optimization_mode_limit_title, percentage));
         mLimitModePref.setSummary(
-                getString(R.string.charging_optimization_mode_limit_summary, limit));
+                getString(R.string.charging_optimization_mode_limit_summary, percentage));
     }
 
     private void onScheduleLimitChanged(final int limit) {

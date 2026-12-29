@@ -172,9 +172,9 @@
     <string name="high_touch_polling_rate_summary">Increase touchscreen polling rate</string>
 
     <!-- Charging control settings -->
-    <string name="charging_control_title">Charging control</string>
+    <string name="charging_control_title">Charging optimization</string>
     <string name="charging_control_summary">Customize charging schedule and limits for battery</string>
-    <string name="charging_control_enable_title">Enable charging control</string>
+    <string name="charging_control_enable_title">Use charging optimization</string>
     <string name="charging_control_mode_title">Charging mode</string>
     <string name="charging_control_mode_auto_title">Automatic schedule</string>
     <string name="charging_control_mode_auto_summary">Automatically determine when to start charging based on alarms set</string>
@@ -183,7 +183,7 @@
     <string name="charging_control_mode_limit_title">Limit charging</string>
     <string name="charging_control_mode_limit_summary">Limit charging to a certain percentage</string>
     <string name="charging_control_start_time_title">Start time</string>
-    <string name="charging_control_start_time_summary">Charging control activates when you start charging after %s</string>
+    <string name="charging_control_start_time_summary">Charging optimization activates when you start charging after %s</string>
     <string name="charging_control_target_time_title">Target time to full charge</string>
     <string name="charging_control_target_time_summary">Battery will be fully charged by %s</string>
     <string name="charging_control_limit_title">Limit</string>
@@ -450,8 +450,8 @@
     <!-- Charging optimization (Pixel layout) -->
     <string name="charging_optimization_mode_adaptive_title">Adaptive Charging</string>
     <string name="charging_optimization_mode_adaptive_summary">Finishes charging to 100% right before your next alarm</string>
-    <string name="charging_optimization_mode_limit_title">Limit to <xliff:g id="percent">%1$d</xliff:g>%%</string>
-    <string name="charging_optimization_mode_limit_summary">Your device will only charge to <xliff:g id="percent">%1$d</xliff:g>%% battery</string>
+    <string name="charging_optimization_mode_limit_title">Limit to <xliff:g id="percent">%1$s</xliff:g></string>
+    <string name="charging_optimization_mode_limit_summary">Your device will only charge to <xliff:g id="percent">%1$s</xliff:g> battery</string>
     <string name="charging_optimization_footer_off">To help extend battery lifespan, turn on charging optimization</string>
     <string name="charging_optimization_footer_manual">To extend battery lifespan, charging is held when you plug in after the start time and finishes by the target time.</string>
     <string name="charging_optimization_footer_manual_limit">To extend battery lifespan, charging pauses at <xliff:g id="percent">%1$d</xliff:g>%% when you plug in after the start time and finishes by the target time.</string>
