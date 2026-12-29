@@ -16,6 +16,7 @@ package com.android.settings.datausage;
 
 import static android.net.NetworkPolicyManager.POLICY_ALLOW_METERED_BACKGROUND;
 import static android.net.NetworkPolicyManager.POLICY_NONE;
+import static android.net.NetworkPolicyManager.POLICY_REJECT_ALL;
 import static android.net.NetworkPolicyManager.POLICY_REJECT_METERED_BACKGROUND;
 
 import android.app.settings.SettingsEnums;
@@ -162,6 +163,8 @@ public class DataSaverBackend {
         loadAllowlist();
         loadDenylist();
 
+        // Network access is separate from the metered policies compared below.
+        newPolicy &= ~POLICY_REJECT_ALL;
         final int oldPolicy = mUidPolicies.get(uid, POLICY_NONE);
         if (newPolicy == POLICY_NONE) {
             mUidPolicies.delete(uid);

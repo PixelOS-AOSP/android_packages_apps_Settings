@@ -33,6 +33,16 @@
         settings:controller="com.android.settings.datausage.AppDataUsageSummaryController"/>
 
     <com.android.settingslib.widget.UntitledPreferenceCategory
+        android:key="app_network_access_category">
+
+        <com.android.settingslib.RestrictedSwitchPreference
+            android:key="restrict_all"
+            android:title="@string/data_usage_app_restrict_all"
+            android:summary="@string/data_usage_app_restrict_all_summary" />
+
+    </com.android.settingslib.widget.UntitledPreferenceCategory>
+
+    <com.android.settingslib.widget.UntitledPreferenceCategory
         android:key="app_data_usage_settings_category"
         settings:isPreferenceVisible="@bool/config_show_sim_info">
 
