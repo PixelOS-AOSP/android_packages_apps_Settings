@@ -14,6 +14,7 @@
 
 package com.android.settings.datausage;
 
+import static android.net.NetworkPolicyManager.POLICY_REJECT_ALL;
 import static android.net.NetworkPolicyManager.POLICY_REJECT_METERED_BACKGROUND;
 
 import static com.android.settings.datausage.lib.AppDataUsageRepository.getAppUid;
@@ -76,11 +77,14 @@ public class AppDataUsage extends DataUsageBaseFragment implements OnPreferenceC
     static final String ARG_NETWORK_CYCLES = "network_cycles";
     static final String ARG_SELECTED_CYCLE = "selected_cycle";
 
+    private static final String KEY_NETWORK_ACCESS_CATEGORY = "app_network_access_category";
+    private static final String KEY_RESTRICT_ALL = "restrict_all";
     private static final String KEY_RESTRICT_BACKGROUND = "restrict_background";
     private static final String KEY_UNRESTRICTED_DATA = "unrestricted_data_saver";
 
     private PackageManager mPackageManager;
     private final ArraySet<String> mPackages = new ArraySet<>();
+    private RestrictedSwitchPreference mRestrictAll;
     private RestrictedSwitchPreference mRestrictBackground;
 
     private Drawable mIcon;
@@ -142,6 +146,16 @@ public class AppDataUsage extends DataUsageBaseFragment implements OnPreferenceC
         initCycle(uidList);
 
         final UidDetailProvider uidDetailProvider = getUidDetailProvider();
+
+        // Unlike the settings below, this also applies to devices without mobile data.
+        if (UserHandle.isApp(mAppItem.key)) {
+            mRestrictAll = findPreference(KEY_RESTRICT_ALL);
+            if (mRestrictAll != null) {
+                mRestrictAll.setOnPreferenceChangeListener(this);
+            }
+        } else {
+            removePreference(KEY_NETWORK_ACCESS_CATEGORY);
+        }
 
         if (mAppItem.key > 0) {
             if ((!Utils.isMobileDataCapable(mContext)) || !UserHandle.isApp(mAppItem.key)) {
@@ -217,7 +231,15 @@ public class AppDataUsage extends DataUsageBaseFragment implements OnPreferenceC
 
     @Override
     public boolean onPreferenceChange(@NonNull Preference preference, Object newValue) {
-        if (preference == mRestrictBackground) {
+        if (preference == mRestrictAll) {
+            if ((Boolean) newValue) {
+                services.mPolicyManager.removeUidPolicy(mAppItem.key, POLICY_REJECT_ALL);
+            } else {
+                services.mPolicyManager.addUidPolicy(mAppItem.key, POLICY_REJECT_ALL);
+            }
+            updatePrefs();
+            return true;
+        } else if (preference == mRestrictBackground) {
             mDataSaverBackend.setIsDenylisted(mAppItem.key, mPackageName, !(Boolean) newValue);
             updatePrefs();
             return true;
@@ -297,6 +319,10 @@ public class AppDataUsage extends DataUsageBaseFragment implements OnPreferenceC
     }
 
     private void updatePrefs(boolean restrictBackground, boolean unrestrictData) {
+        final boolean restrictAll = mRestrictAll != null && getAppRestrictAll();
+        if (mRestrictAll != null) {
+            mRestrictAll.setChecked(!restrictAll);
+        }
         if (!Utils.isMobileDataCapable(mContext)) {
             return;
         }
@@ -314,7 +340,9 @@ public class AppDataUsage extends DataUsageBaseFragment implements OnPreferenceC
         if (mRestrictBackground != null) {
             mRestrictBackground.setChecked(!restrictBackground);
             mRestrictBackground.setDisabledByAdmin(admin);
-            if (isImmutable) {
+            if (admin == null) {
+                mRestrictBackground.setEnabled(!isImmutable && !restrictAll);
+            } else if (isImmutable) {
                 mRestrictBackground.setEnabled(false);
             }
         }
@@ -325,7 +353,9 @@ public class AppDataUsage extends DataUsageBaseFragment implements OnPreferenceC
                 mUnrestrictedData.setVisible(true);
                 mUnrestrictedData.setChecked(unrestrictData);
                 mUnrestrictedData.setDisabledByAdmin(admin);
-                if (isImmutable) {
+                if (admin == null) {
+                    mUnrestrictedData.setEnabled(!isImmutable && !restrictAll);
+                } else if (isImmutable) {
                     mUnrestrictedData.setEnabled(false);
                 }
             }
@@ -354,6 +384,10 @@ public class AppDataUsage extends DataUsageBaseFragment implements OnPreferenceC
         if (packages != null) {
             Collections.addAll(mPackages, packages);
         }
+    }
+
+    private boolean getAppRestrictAll() {
+        return (services.mPolicyManager.getUidPolicy(mAppItem.key) & POLICY_REJECT_ALL) != 0;
     }
 
     private boolean getAppRestrictBackground() {
