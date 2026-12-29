@@ -704,7 +704,13 @@ public class DetailedBatteryStats extends DashboardFragment {
 
     @WorkerThread
     private void saveCurrentSessionToPrefs() {
-        final BatterySummaryStats snap = mLastSummary;
+        BatterySummaryStats snap = mLastSummary;
+        try {
+            // The page may have been open for a while.
+            snap = mBatteryStatsManager.getBatterySummaryStats();
+        } catch (RuntimeException e) {
+            Log.w(TAG, "getBatterySummaryStats failed", e);
+        }
         if (snap == null || !isAdded()) return;
         requireContext().getSharedPreferences(SESSION_PREFS, Context.MODE_PRIVATE)
                 .edit()
