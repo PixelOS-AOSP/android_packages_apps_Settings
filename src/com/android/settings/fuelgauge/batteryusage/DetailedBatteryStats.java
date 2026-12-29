@@ -51,13 +51,13 @@ import com.android.settingslib.search.SearchIndexable;
 import com.android.settingslib.utils.ThreadUtils;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.text.DateFormat;
 import java.util.Date;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicInteger;
  
 /** Detailed since-last-charge battery, wakeup, and suspend stats. */
 @SearchIndexable(forTarget = SearchIndexable.ALL & ~SearchIndexable.ARC)
@@ -114,6 +114,7 @@ public class DetailedBatteryStats extends DashboardFragment {
 
     private final ArrayMap<String, String> mHeaderToCategory = new ArrayMap<>();
     private final ArrayMap<String, CharSequence> mHeaderAggregates = new ArrayMap<>();
+    private final ArrayMap<String, Runnable> mSectionFetches = new ArrayMap<>();
     private boolean mHeadersBound;
 
     private BatteryStatsManager mBatteryStatsManager;
@@ -216,21 +217,18 @@ public class DetailedBatteryStats extends DashboardFragment {
             return;
         }
 
-        final List<Runnable> fetches = Arrays.asList(
-                this::fetchSummary,
-                this::fetchComponentStats,
-                this::fetchKernelWakeupStats,
-                this::fetchUidWakelockStats,
-                this::fetchUidAlarmStats,
-                this::fetchWakeupReasonStats,
-                this::fetchSuspendStats
-        );
-        final AtomicBoolean allDone = new AtomicBoolean(false);
-        final int[] remaining = {fetches.size()}; // access only from background threads via countdown
-        final java.util.concurrent.atomic.AtomicInteger countdown =
-                new java.util.concurrent.atomic.AtomicInteger(fetches.size());
+        // The other sections are only loaded while they are expanded.
+        final List<Runnable> fetches = new ArrayList<>();
+        fetches.add(this::fetchSummary);
+        mSectionFetches.forEach((headerKey, fetch) -> {
+            final PreferenceCategory category = findPreference(mHeaderToCategory.get(headerKey));
+            if (category != null && category.isVisible()) {
+                fetches.add(fetch);
+            }
+        });
+        final AtomicInteger remaining = new AtomicInteger(fetches.size());
         final Runnable onFetchDone = () -> {
-            if (countdown.decrementAndGet() == 0) {
+            if (remaining.decrementAndGet() == 0) {
                 mRefreshInFlight.set(false);
             }
         };
@@ -243,6 +241,12 @@ public class DetailedBatteryStats extends DashboardFragment {
     private void setupCollapsibleHeaders() {
         if (mHeadersBound) return;
         mHeadersBound = true;
+        mSectionFetches.put(KEY_COMPONENT_POWER_HEADER, this::fetchComponentStats);
+        mSectionFetches.put(KEY_KERNEL_WAKEUP_HEADER, this::fetchKernelWakeupStats);
+        mSectionFetches.put(KEY_UID_WAKELOCK_HEADER, this::fetchUidWakelockStats);
+        mSectionFetches.put(KEY_UID_ALARM_HEADER, this::fetchUidAlarmStats);
+        mSectionFetches.put(KEY_WAKEUP_REASON_HEADER, this::fetchWakeupReasonStats);
+        mSectionFetches.put(KEY_SUSPEND_STATS_HEADER, this::fetchSuspendStats);
         bindCollapsibleHeader(KEY_COMPONENT_POWER_HEADER, KEY_COMPONENT_POWER_STATS);
         bindCollapsibleHeader(KEY_KERNEL_WAKEUP_HEADER, KEY_KERNEL_WAKEUP_STATS);
         bindCollapsibleHeader(KEY_UID_WAKELOCK_HEADER, KEY_UID_WAKELOCK_STATS);
@@ -261,7 +265,12 @@ public class DetailedBatteryStats extends DashboardFragment {
         // Collapsed by default (category starts with isPreferenceVisible="false").
         applyExpandedState(headerKey, category.isVisible());
         header.setOnPreferenceClickListener(p -> {
-            applyExpandedState(headerKey, !category.isVisible());
+            final boolean expand = !category.isVisible();
+            applyExpandedState(headerKey, expand);
+            final Runnable fetch = mSectionFetches.get(headerKey);
+            if (expand && fetch != null) {
+                ThreadUtils.postOnBackgroundThread(fetch);
+            }
             return true;
         });
     }
