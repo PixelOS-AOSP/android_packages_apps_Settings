@@ -536,5 +536,9 @@
     <!-- Battery drain -->
     <string name="battery_stats_since">Counting since</string>
     <string name="battery_stats_drain_rate_ma"><xliff:g id="rate" example="1.49">%1$.2f</xliff:g>%% per hour (<xliff:g id="current" example="77">%2$d</xliff:g> mA)</string>
+    <string name="battery_drain_title">Battery drain</string>
+    <string name="battery_drain_since">Battery drain since <xliff:g id="time" example="Tue 06:59">%1$s</xliff:g></string>
+    <string name="battery_drain_summary"><xliff:g id="rate" example="8.4%">%1$s</xliff:g> per hour, <xliff:g id="current" example="432">%2$d</xliff:g> mA on average\n<xliff:g id="used" example="1040">%3$d</xliff:g> mAh in <xliff:g id="time" example="2 hr, 24 min">%4$s</xliff:g></string>
+    <string name="battery_deep_sleep_summary"><xliff:g id="percent" example="91%">%1$s</xliff:g> of screen-off time</string>
     <string name="battery_drain_no_data">Not enough data yet</string>
 </resources>
