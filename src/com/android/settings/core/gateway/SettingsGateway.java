@@ -126,6 +126,7 @@ import com.android.settings.enterprise.EnterprisePrivacySettings;
 import com.android.settings.fuelgauge.AdvancedPowerUsageDetail;
 import com.android.settings.fuelgauge.batterysaver.BatterySaverScheduleSettings;
 import com.android.settings.fuelgauge.batterysaver.BatterySaverSettings;
+import com.android.settings.fuelgauge.batteryusage.DetailedBatteryStats;
 import com.android.settings.fuelgauge.batteryusage.PowerUsageAdvanced;
 import com.android.settings.fuelgauge.batteryusage.PowerUsageSummary;
 import com.android.settings.gestures.ButtonNavigationSettingsFragment;
@@ -338,6 +339,7 @@ public class SettingsGateway {
         WifiDisplaySettings.class.getName(),
         PowerUsageSummary.class.getName(),
         PowerUsageAdvanced.class.getName(),
+        DetailedBatteryStats.class.getName(),
         AccountSyncSettings.class.getName(),
         FaceSettings.class.getName(),
         FingerprintSettings.FingerprintSettingsFragment.class.getName(),
