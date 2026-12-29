@@ -511,7 +511,6 @@
     <string name="battery_stats_no_data">No data reported</string>
     <string name="battery_stats_percent"><xliff:g id="percent" example="65">%1$d</xliff:g>%%</string>
     <string name="battery_stats_time_percent"><xliff:g id="duration" example="12 hr 38 min">%1$s</xliff:g> (<xliff:g id="percent" example="85.6%">%2$s</xliff:g>)</string>
-    <string name="battery_stats_drain_rate"><xliff:g id="rate" example="1.49">%1$.2f</xliff:g>%% per hour</string>
     <string name="battery_stats_capacity_mah"><xliff:g id="capacity" example="5000">%1$d</xliff:g> mAh</string>
     <string name="battery_stats_power_mah"><xliff:g id="power" example="42.1">%1$.1f</xliff:g> mAh</string>
     <string name="battery_stats_count_time"><xliff:g id="count" example="42">%1$d</xliff:g> times, <xliff:g id="duration" example="3 min 2 sec">%2$s</xliff:g></string>
@@ -543,4 +542,8 @@
     <string name="battery_info_notif_setting_title">Battery stats notification</string>
     <string name="battery_info_notif_setting_summary">Show a persistent notification with realtime current, temperature, and screen on/off discharge stats</string>
 
+    <!-- Battery drain -->
+    <string name="battery_stats_since">Counting since</string>
+    <string name="battery_stats_drain_rate_ma"><xliff:g id="rate" example="1.49">%1$.2f</xliff:g>%% per hour (<xliff:g id="current" example="77">%2$d</xliff:g> mA)</string>
+    <string name="battery_drain_no_data">Not enough data yet</string>
 </resources>
