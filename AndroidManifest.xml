@@ -4052,6 +4052,17 @@
                 android:value="@string/menu_key_battery"/>
         </activity>
 
+        <activity
+            android:name="Settings$DetailedBatteryStatsActivity"
+            android:label="@string/detailed_battery_stats_title"
+            android:exported="true"
+            android:knownActivityEmbeddingCerts="@array/config_known_host_certs">
+            <meta-data android:name="com.android.settings.FRAGMENT_CLASS"
+                android:value="com.android.settings.fuelgauge.batteryusage.DetailedBatteryStats" />
+            <meta-data android:name="com.android.settings.HIGHLIGHT_MENU_KEY"
+                       android:value="@string/menu_key_battery"/>
+        </activity>
+
         <provider
             android:name=".fuelgauge.batteryusage.BatteryUsageContentProvider"
             android:enabled="true"
