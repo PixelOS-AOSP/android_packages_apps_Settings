@@ -17,12 +17,17 @@
 
 package com.android.settings.lineage.health;
 
+import static com.android.internal.lineage.health.HealthInterface.MODE_LIMIT;
+import static com.android.internal.lineage.health.HealthInterface.MODE_MANUAL;
+
 import android.content.Context;
 import android.os.IBinder;
 import android.os.ServiceManager;
 
+import com.android.internal.lineage.health.HealthInterface;
 import com.android.settings.core.BasePreferenceController;
 import com.android.settings.R;
+import com.android.settings.Utils;
 
 public class ChargingControlPreferenceController extends BasePreferenceController {
 
@@ -59,6 +64,23 @@ public class ChargingControlPreferenceController extends BasePreferenceControlle
             return UNSUPPORTED_ON_DEVICE;
         }
         return AVAILABLE;
+    }
+
+    @Override
+    public CharSequence getSummary() {
+        final HealthInterface healthInterface = HealthInterface.getInstance(mContext);
+        if (!healthInterface.getEnabled()) {
+            return mContext.getText(R.string.switch_off_text);
+        }
+        final int mode = healthInterface.getMode();
+        if (mode == MODE_MANUAL) {
+            return mContext.getText(R.string.charging_control_mode_custom_title);
+        }
+        if (mode == MODE_LIMIT && healthInterface.allowFineGrainedSettings()) {
+            return mContext.getString(R.string.charging_optimization_mode_limit_title,
+                    Utils.formatPercentage(healthInterface.getLimit()));
+        }
+        return mContext.getText(R.string.charging_optimization_mode_adaptive_title);
     }
 
 }
