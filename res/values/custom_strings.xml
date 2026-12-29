@@ -23,6 +23,10 @@
     <string name="adb_enable_root">Rooted debugging</string>
     <string name="adb_enable_summary_root">Allow running Android debugging as root</string>
 
+    <!-- Per-app network access -->
+    <string name="data_usage_app_restrict_all">Allow network access</string>
+    <string name="data_usage_app_restrict_all_summary">Enable network usage</string>
+
     <!-- SSH access -->
     <string name="ssh_access_title">SSH access</string>
     <string name="ssh_access_summary">Log in to a shell from your computer over Wi\u2011Fi or a VPN</string>
