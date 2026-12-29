@@ -31,6 +31,7 @@ import android.os.SuspendStats;
 import android.os.UidAlarmStats;
 import android.os.UidWakelockStats;
 import android.os.WakeupSourceStats;
+import android.text.format.DateUtils;
 import android.util.ArrayMap;
 import android.util.Log;
 
@@ -74,6 +75,10 @@ public class DetailedBatteryStats extends DashboardFragment {
     private static final String PREF_DEEP_SLEEP_MS      = "prev_deep_sleep_ms";
     private static final String PREF_RESET_TIME         = "prev_reset_time_ms";
 
+    /** Shorter periods give rates that are mostly noise. */
+    private static final long MIN_RATE_DURATION_MS = 10 * DateUtils.MINUTE_IN_MILLIS;
+
+    private static final String KEY_STATS_SINCE = "stats_since";
     private static final String KEY_SCREEN_ON_DURATION = "screen_on_duration";
     private static final String KEY_SCREEN_ON_DRAIN = "screen_on_drain";
     private static final String KEY_SCREEN_ON_DRAIN_RATE = "screen_on_drain_rate";
@@ -443,6 +448,9 @@ public class DetailedBatteryStats extends DashboardFragment {
         final double capMah = stats.learnedBatteryCapacityUah > 0
                 ? stats.learnedBatteryCapacityUah / 1000.0
                 : stats.estimatedBatteryCapacityMah;
+        setSummary(KEY_STATS_SINCE, DateUtils.formatDateTime(getContext(), stats.startTimeMs,
+                DateUtils.FORMAT_SHOW_TIME | DateUtils.FORMAT_SHOW_DATE
+                        | DateUtils.FORMAT_SHOW_WEEKDAY | DateUtils.FORMAT_ABBREV_ALL));
         setSummary(KEY_SCREEN_ON_DURATION, formatDuration(stats.screenOnTimeMs));
         setSummary(KEY_SCREEN_ON_DRAIN,
                 formatDrainPctAndMah(stats.screenOnDischargePercent, stats.screenOnDischargeMah));
@@ -673,9 +681,12 @@ public class DetailedBatteryStats extends DashboardFragment {
         if (drainMah <= 0 || durationMs <= 0 || capacityMah <= 0) {
             return getString(R.string.battery_stats_unavailable);
         }
+        if (durationMs < MIN_RATE_DURATION_MS) {
+            return getString(R.string.battery_drain_no_data);
+        }
         final double hours = durationMs / (60.0 * 60.0 * 1000.0);
         final double rate = (drainMah / capacityMah) * 100.0 / hours;
-        return getString(R.string.battery_stats_drain_rate, rate);
+        return getString(R.string.battery_stats_drain_rate_ma, rate, Math.round(drainMah / hours));
     }
 
     private String formatCapacity(int capacityMah) {
