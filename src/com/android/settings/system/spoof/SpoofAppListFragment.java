@@ -39,6 +39,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -65,10 +66,14 @@ public abstract class SpoofAppListFragment extends SettingsPreferenceFragment {
     protected abstract int titleRes();
 
     private final List<Row> mRows = new ArrayList<>();
+    private final Set<String> mSelection = new LinkedHashSet<>();
     private PreferenceCategory mApps;
     private boolean mShowSystem;
+    private boolean mBulk;
     private String mQuery = "";
     private boolean mLoaded;
+    private CheckBoxPreference mSelectAll;
+    private Preference mBulkApply;
 
     static final class Row {
         final String pkg;
@@ -120,6 +125,20 @@ public abstract class SpoofAppListFragment extends SettingsPreferenceFragment {
             return true;
         });
         screen.addPreference(filter);
+
+        androidx.preference.SwitchPreferenceCompat bulk =
+                new androidx.preference.SwitchPreferenceCompat(requireContext());
+        bulk.setKey("spoof_bulk_select");
+        bulk.setTitle(R.string.spoof_bulk_select);
+        bulk.setSummary(R.string.spoof_bulk_select_summary);
+        bulk.setPersistent(false);
+        bulk.setOnPreferenceChangeListener((p, value) -> {
+            mBulk = Boolean.TRUE.equals(value);
+            mSelection.clear();
+            fill();
+            return true;
+        });
+        screen.addPreference(bulk);
 
         mApps = new PreferenceCategory(requireContext());
         mApps.setKey("spoof_apps");
@@ -222,18 +241,27 @@ public abstract class SpoofAppListFragment extends SettingsPreferenceFragment {
         return false;
     }
 
+    private String currentQuery() {
+        return mQuery.toLowerCase(Locale.US);
+    }
+
+    private boolean rowShown(Row row, String query) {
+        if (!row.selected && row.system && !mShowSystem) return false;
+        if (query.isEmpty()) return true;
+        return row.label.toLowerCase(Locale.US).contains(query)
+                || row.pkg.toLowerCase(Locale.US).contains(query);
+    }
+
     private void fill() {
         if (mApps == null) return;
         mApps.removeAll();
-        String query = mQuery.toLowerCase(Locale.US);
+        mSelectAll = null;
+        mBulkApply = null;
+        if (mBulk) addBulkPreferences();
+        String query = currentQuery();
         boolean any = false;
         for (Row row : mRows) {
-            if (!row.selected && row.system && !mShowSystem) continue;
-            if (!query.isEmpty()
-                    && !row.label.toLowerCase(Locale.US).contains(query)
-                    && !row.pkg.toLowerCase(Locale.US).contains(query)) {
-                continue;
-            }
+            if (!rowShown(row, query)) continue;
             any = true;
             mApps.addPreference(rowPreference(row));
         }
@@ -244,9 +272,80 @@ public abstract class SpoofAppListFragment extends SettingsPreferenceFragment {
             empty.setPersistent(false);
             mApps.addPreference(empty);
         }
+        updateBulkPreferences(query);
+    }
+
+    private void addBulkPreferences() {
+        mSelectAll = new CheckBoxPreference(requireContext());
+        mSelectAll.setKey("spoof_bulk_select_all");
+        mSelectAll.setTitle(R.string.spoof_bulk_select_all);
+        mSelectAll.setPersistent(false);
+        mSelectAll.setOnPreferenceChangeListener((p, value) -> {
+            String query = currentQuery();
+            boolean check = Boolean.TRUE.equals(value);
+            for (Row row : mRows) {
+                if (!rowShown(row, query)) continue;
+                if (check) mSelection.add(row.pkg);
+                else mSelection.remove(row.pkg);
+            }
+            fill();
+            return true;
+        });
+        mApps.addPreference(mSelectAll);
+
+        mBulkApply = new Preference(requireContext());
+        mBulkApply.setKey("spoof_bulk_apply");
+        mBulkApply.setPersistent(false);
+        mBulkApply.setOnPreferenceClickListener(p -> {
+            showBulkModeDialog();
+            return true;
+        });
+        mApps.addPreference(mBulkApply);
+    }
+
+    private void updateBulkPreferences(String query) {
+        if (!mBulk) return;
+        int shown = 0;
+        int selected = 0;
+        for (Row row : mRows) {
+            if (!rowShown(row, query)) continue;
+            shown++;
+            if (mSelection.contains(row.pkg)) selected++;
+        }
+        if (mSelectAll != null) {
+            mSelectAll.setChecked(shown > 0 && selected == shown);
+        }
+        if (mBulkApply != null) {
+            mBulkApply.setTitle(getString(mode() == Mode.TRICKY
+                    ? R.string.spoof_bulk_apply_tricky
+                    : R.string.spoof_bulk_apply_pixel, mSelection.size()));
+            mBulkApply.setEnabled(!mSelection.isEmpty());
+        }
+    }
+
+    private String bulkSummary(Row row) {
+        if (mode() == Mode.PIXEL) {
+            return getString(row.selected ? R.string.pp_mode_on : R.string.ts_mode_off);
+        }
+        return summaryFor(row);
     }
 
     private Preference rowPreference(Row row) {
+        if (mBulk) {
+            CheckBoxPreference pref = new CheckBoxPreference(requireContext());
+            pref.setKey("pkg:" + row.pkg);
+            pref.setTitle(row.label);
+            pref.setSummary(bulkSummary(row));
+            pref.setPersistent(false);
+            pref.setChecked(mSelection.contains(row.pkg));
+            pref.setOnPreferenceChangeListener((p, value) -> {
+                if (Boolean.TRUE.equals(value)) mSelection.add(row.pkg);
+                else mSelection.remove(row.pkg);
+                updateBulkPreferences(currentQuery());
+                return true;
+            });
+            return pref;
+        }
         if (mode() == Mode.PIXEL) {
             CheckBoxPreference pref = new CheckBoxPreference(requireContext());
             pref.setKey("pkg:" + row.pkg);
@@ -313,6 +412,70 @@ public abstract class SpoofAppListFragment extends SettingsPreferenceFragment {
                 })
                 .setNegativeButton(android.R.string.cancel, null)
                 .show();
+    }
+
+    private void showBulkModeDialog() {
+        if (mSelection.isEmpty()) return;
+        if (mode() == Mode.PIXEL) {
+            String[] labels = {
+                    getString(R.string.ts_mode_off),
+                    getString(R.string.pp_mode_on),
+            };
+            new AlertDialog.Builder(requireContext())
+                    .setTitle(R.string.ts_choose_mode)
+                    .setSingleChoiceItems(labels, -1, (d, which) -> {
+                        applyBulkPixel(which == 1);
+                        d.dismiss();
+                    })
+                    .setNegativeButton(android.R.string.cancel, null)
+                    .show();
+            return;
+        }
+        String[] labels = {
+                getString(R.string.ts_mode_off),
+                getString(R.string.ts_mode_auto),
+                getString(R.string.ts_mode_leaf),
+                getString(R.string.ts_mode_cert),
+                getString(R.string.ts_mode_skip),
+        };
+        new AlertDialog.Builder(requireContext())
+                .setTitle(R.string.ts_choose_mode)
+                .setSingleChoiceItems(labels, -1, (d, which) -> {
+                    applyBulkTricky(which);
+                    d.dismiss();
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
+    private void applyBulkTricky(int which) {
+        List<String> changed = new ArrayList<>();
+        for (Row row : mRows) {
+            if (!mSelection.contains(row.pkg)) continue;
+            boolean selected = which != 0;
+            String extra = selected ? TRICKY_MODES[which - 1] : "";
+            if (row.selected == selected && row.extra.equals(extra)) continue;
+            row.selected = selected;
+            row.extra = extra;
+            changed.add(row.pkg);
+        }
+        if (changed.isEmpty()) return;
+        save();
+        SpoofStore.stopPackages(requireContext(), changed.toArray(new String[0]));
+        fill();
+    }
+
+    private void applyBulkPixel(boolean targeted) {
+        List<String> changed = new ArrayList<>();
+        for (Row row : mRows) {
+            if (!mSelection.contains(row.pkg) || row.selected == targeted) continue;
+            row.selected = targeted;
+            changed.add(row.pkg);
+        }
+        if (changed.isEmpty()) return;
+        save();
+        SpoofStore.stopPackages(requireContext(), changed.toArray(new String[0]));
+        fill();
     }
 
     private void save() {
