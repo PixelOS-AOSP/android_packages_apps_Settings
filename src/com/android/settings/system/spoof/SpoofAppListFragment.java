@@ -43,6 +43,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 
 /**
@@ -144,6 +145,16 @@ public abstract class SpoofAppListFragment extends SettingsPreferenceFragment {
         mApps.setKey("spoof_apps");
         mApps.setTitle(titleRes());
         screen.addPreference(mApps);
+
+        Preference reset = new Preference(requireContext());
+        reset.setKey("spoof_targets_reset");
+        reset.setTitle(R.string.spoof_targets_reset);
+        reset.setPersistent(false);
+        reset.setOnPreferenceClickListener(p -> {
+            confirmResetTargets();
+            return true;
+        });
+        screen.addPreference(reset);
     }
 
     protected void onBuildHeader(PreferenceScreen screen) {}
@@ -174,6 +185,11 @@ public abstract class SpoofAppListFragment extends SettingsPreferenceFragment {
                 fill();
             });
         }, "spoof-apps").start();
+    }
+
+    private void reload() {
+        mLoaded = false;
+        load();
     }
 
     private void seedIfUnset(ContentResolver cr) {
@@ -476,6 +492,53 @@ public abstract class SpoofAppListFragment extends SettingsPreferenceFragment {
         save();
         SpoofStore.stopPackages(requireContext(), changed.toArray(new String[0]));
         fill();
+    }
+
+    private void confirmResetTargets() {
+        new AlertDialog.Builder(requireContext())
+                .setTitle(R.string.spoof_targets_reset_title)
+                .setMessage(R.string.spoof_targets_reset_message)
+                .setPositiveButton(R.string.spoofing_reset_defaults_confirm,
+                        (d, w) -> resetTargets())
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
+    private void resetTargets() {
+        ContentResolver cr = requireContext().getContentResolver();
+        List<String> changed = new ArrayList<>();
+        if (mode() == Mode.TRICKY) {
+            Map<String, String> before = SpoofStore.readTargetMap(
+                    SpoofStore.getString(cr, Settings.Secure.SPOOF_TRICKYSTORE_TARGET));
+            Map<String, String> after = SpoofStore.readTargetMap(
+                    TrickyStoreTargets.DEFAULT_TARGET_LIST);
+            Set<String> packages = new HashSet<>(before.keySet());
+            packages.addAll(after.keySet());
+            for (String pkg : packages) {
+                if (!Objects.equals(before.get(pkg), after.get(pkg))) changed.add(pkg);
+            }
+            SpoofStore.putString(cr, Settings.Secure.SPOOF_TRICKYSTORE_TARGET,
+                    TrickyStoreTargets.DEFAULT_TARGET_LIST);
+        } else {
+            List<String> beforeList = SpoofStore.readCsv(
+                    SpoofStore.getString(cr, SpoofStore.PP_TARGETS));
+            if (beforeList.isEmpty()) {
+                beforeList = new ArrayList<>(PixelDeviceRepository.DEFAULT_PP_TARGETS);
+            }
+            Set<String> before = new HashSet<>(beforeList);
+            Set<String> after = new HashSet<>(PixelDeviceRepository.DEFAULT_PP_TARGETS);
+            Set<String> packages = new HashSet<>(before);
+            packages.addAll(after);
+            for (String pkg : packages) {
+                if (before.contains(pkg) != after.contains(pkg)) changed.add(pkg);
+            }
+            SpoofStore.putString(cr, SpoofStore.PP_TARGETS, "");
+        }
+        mSelection.clear();
+        if (!changed.isEmpty()) {
+            SpoofStore.stopPackages(requireContext(), changed.toArray(new String[0]));
+        }
+        reload();
     }
 
     private void save() {
