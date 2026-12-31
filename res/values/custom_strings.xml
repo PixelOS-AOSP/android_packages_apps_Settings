@@ -503,6 +503,9 @@
     <string name="spoof_bulk_apply_tricky">Set target mode for selected apps (<xliff:g id="count" example="3">%1$d</xliff:g>)</string>
     <string name="spoof_bulk_apply_pixel">Set target state for selected apps (<xliff:g id="count" example="3">%1$d</xliff:g>)</string>
     <string name="pp_mode_on">Targeted</string>
+    <string name="spoof_targets_reset">Reset to defaults</string>
+    <string name="spoof_targets_reset_title">Reset target apps?</string>
+    <string name="spoof_targets_reset_message">The target apps go back to their defaults.</string>
 
     <!-- Charging optimization (Pixel layout) -->
     <string name="charging_optimization_mode_adaptive_title">Adaptive Charging</string>
